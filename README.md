@@ -1,6 +1,6 @@
 # pfs-site
 
-Website for the Probably Fine Software audio plugins: a home page, a page for each plugin, and a page on how to get them. Plain HTML, CSS and a little JavaScript, with no dependencies.
+Website for the Probably Fine Software audio plugins: a home page, a page for each plugin, and a page on how to get them. Plain HTML, CSS and JavaScript, with no dependencies.
 
 ## Build
 
@@ -19,8 +19,13 @@ python3 -m http.server -d dist 8000     # look at it on http://localhost:8000
 | Text, presets, formats and pictures for each plugin | `plugins.mjs` |
 | A plugin that is on the way | `comingSoon` in `plugins.mjs` |
 | Home page, "Get the plugins" page, header and footer | `build.mjs` |
+| The hands-on demos: headings and hints | `SCENES` in `build.mjs` |
+| The demos: what they draw and which sound settings they change | `src/scenes.js` |
+| The jam that plays, and the effects and synth behind the demos | `src/dsp.js` |
 | Look | `src/style.css` (colors and type from the PFS design system) |
 | Pictures and clips | `src/media`, taken from the `docs` folders of the plugin repos |
+
+`src/dsp.js` runs twice: in the page, to draw, and in an AudioWorklet, to play. So the picture always shows what the sound does. It is written for this site and is not the plugins' own code.
 
 Clips are `.mp4` files with a `.jpg` of the same name as the still. To turn a GIF into one:
 

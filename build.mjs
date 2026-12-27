@@ -12,6 +12,7 @@ const media = (m, eager) => m.v
   : `<img src="media/${m.i}" width="${m.w}" height="${m.h}" alt="${esc(m.alt)}"${eager ? '' : ' loading="lazy"'}>`;
 
 function page({ file, title, description, search, image, accent, body }) {
+  const live = body.includes('data-scene');
   const full = title === site.name ? title : `${title} | ${site.name}`;
   const here = (f) => (f === file ? ' aria-current="page"' : '');
   const og = site.url ? `<meta property="og:url" content="${site.url}/${file === 'index.html' ? '' : file}">
@@ -34,7 +35,7 @@ ${og}
 <link rel="preload" href="fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
-<body${accent ? ` style="--accent:${accent}"` : ''}>
+<body class="${live ? 'live' : ''}"${accent ? ` style="--accent:${accent}"` : ''}>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
 <a class="word" href="index.html">${mark}<span>${esc(site.shortName)}</span></a>
@@ -49,7 +50,7 @@ ${body}
 <ul>${plugins.map((p) => `<li><a href="${p.id}.html"${here(`${p.id}.html`)}>${p.name}</a></li>`).join('')}</ul>
 <ul><li><a href="get.html">Get the plugins</a></li><li><a href="${site.github}">Source on GitHub</a></li><li><a href="${repo('pfs-site')}">Source of this site</a></li></ul>
 </footer>
-<script src="site.js"></script>
+${live ? `${player}\n<script src="dsp.js"></script>\n<script src="stage.js"></script>\n<script src="scenes.js"></script>\n` : ""}<script src="site.js"></script>
 </body>
 </html>
 `);
@@ -66,19 +67,45 @@ const total = plugins.reduce((n, p) => n + p.presets, 0);
 const most = Math.max(...plugins.map((p) => p.presets));
 const [eq, ...others] = plugins;
 
-const home = `<section class="hero band">
+// The hands-on demos. `page` is the plugin each one belongs to; the drawing and sound are in src/scenes.js.
+const by = Object.fromEntries(plugins.map((p) => [p.id, p]));
+const SCENES = {
+  eq: { page: 'advanced-eq', h: 'Put your hands on the sound', p: 'Grab a light. Drag it up to boost, down to cut, sideways to move it.', layers: '<canvas></canvas>' },
+  comp: { page: 'advanced-compressor', h: 'Squeeze it', p: 'Every spike is a hit in the song. Pull the ring in and the loud ones stop at the edge.' },
+  limit: { page: 'advanced-limiter', h: 'Slam it', p: 'Push the drive until the peaks smash into the ceiling. The song gets louder. The ceiling never moves.' },
+  mb: { page: 'advanced-mb', h: 'Split it', p: 'Four slices of the same song. Pull a lid down to hold one back, or solo it to hear it alone.', extra: `<div class="solos">${['Low', 'Low mid', 'High mid', 'High'].map((n) => `<button type="button" data-solo aria-pressed="false" aria-label="Solo ${n}">Solo<span> ${n.toLowerCase()}</span></button>`).join('')}</div>` },
+  clash: { page: 'advanced-eq', h: 'Untangle it', p: 'Guitar from above, keys from below. Where they burn red, they hide each other. Advanced EQ and Advanced MB find these spots across your tracks.', act: '<p class="acts"><button type="button" class="btn on" data-fix aria-pressed="false">Fix the clash</button><span class="overlap"><b data-overlap>0%</b> overlap</span></p>' },
+  synth: { page: 'analog-synth', h: 'Play it', p: 'Click the keys or use the letters on your keyboard. Drag the green light to open the filter.', extra: '<div class="keys" role="group" aria-label="Piano keys"></div>' },
+  tune: { page: 'in-key', h: 'Tune it', p: 'Somebody sang this badly. Drag each note onto its line, or snap them all.', act: '<p class="acts"><button type="button" class="btn on" data-snap>Snap them all</button></p>' },
+};
+const scene = (id, { level = 2, product = false } = {}) => {
+  const s = SCENES[id], p = by[s.page], H = `h${level}`;
+  return `<section class="scene s-${id}${product ? ' product' : ''}" data-scene="${id}"${product ? '' : ` id="${id}"`}>
+<canvas></canvas>${s.layers || ''}
 <div class="say">
-<h1>Audio plugins with the source code included</h1>
-<p class="lead">An EQ, a compressor, a limiter, a multiband, a synth and a vocal pitch editor. Use them, look inside them, change them and pass them on.</p>
-<p class="acts"><a class="btn on" href="#plugins">See the plugins</a><a class="btn" href="get.html">How to get them</a></p>
-<p class="status"><i></i>${status}</p>
+${product ? `<p class="kind">${p.kind}</p><${H} class="name">${p.name}</${H}><p class="lead">${esc(p.line)}</p>` : `${level === 1 ? '<p class="kind">Open source plugins for mixing, playing and tuning</p>' : ''}<${H}>${s.h}</${H}>`}
+<p class="how">${esc(s.p)}</p>
+${s.act || ''}
+${level === 1 ? `<p class="acts start"><button type="button" class="btn on" data-play="Turn the sound on" aria-pressed="false"><span>Turn the sound on</span></button><a class="btn" href="${product ? '#get' : '#plugins'}">${product ? `Get ${p.name}` : 'See the plugins'}</a></p>` : ''}
 </div>
-<figure class="big">${media({ i: 'eq-clashes.png', w: 1100, h: 660, alt: 'Advanced EQ marking in red where a rhythm guitar masks the synth pad and the lead vocal' }, true)}
-<figcaption>Advanced EQ marks in red where a guitar covers the vocal and the synth pad.</figcaption></figure>
-</section>
+${product || level === 1 || id === 'clash' ? '' : `<a class="real" href="${p.id}.html"><img src="media/${p.hero.i}" width="${p.hero.w}" height="${p.hero.h}" alt="" loading="lazy"><span><b>${p.name}</b>${esc(p.line)}</span></a>`}
+${s.extra || ''}
+</section>`;
+};
+const player = `<div class="player" role="group" aria-label="Demo sound"><button type="button" data-play="Play the sound" aria-pressed="false"><i id="meter"></i><span>Play the sound</span></button><button type="button" id="bypass" aria-pressed="false">Bypass</button></div>`;
+const demoNote = 'The demos on this site run in your browser and play a jam made from scratch by code. They show the idea behind each plugin, not its exact sound.';
+
+const home = `${scene('eq', { level: 1 })}
+${scene('comp')}
+${scene('limit')}
+${scene('mb')}
+${scene('clash')}
+${scene('synth')}
+${scene('tune')}
 
 <section class="band" id="plugins">
-<h2>The plugins</h2>
+<h2>Now the real ones</h2>
+<p class="lead">Six plugins you can build today, and two on the bench. ${demoNote}</p>
 <article class="lead-unit" style="--accent:${eq.accent}">
 ${media(eq.card)}
 <div><h3><a href="${eq.id}.html">${eq.name}</a></h3><p>${esc(eq.line)}</p><p>${esc(eq.intro)}</p><a class="btn" href="${eq.id}.html">More about the EQ</a></div>
@@ -92,20 +119,6 @@ ${comingSoon.map((c) => `<div class="blank"><h3>${c.name}</h3><p>${esc(c.line)}<
 </section>
 
 <section class="band field">
-<div class="pair">
-<div><h2>They know about each other</h2>
-<p>Put an Advanced plugin on each track and they share what they hear. The EQ and the multiband then show where two tracks fight over the same frequencies, and offer a fix.</p>
-<ol class="steps">
-<li><b>Look.</b> Red areas on the graph show where tracks cover each other while the song plays.</li>
-<li><b>Choose who matters.</b> Mark a track as lead, support or background.</li>
-<li><b>Fix it.</b> Cut one of the two, or add a band that ducks from the sidechain.</li>
-</ol>
-<p class="dim">Your sound only changes when you accept a fix. The compressor and limiter share their track but do not show clashes themselves.</p></div>
-${media({ v: 'eq-all', w: 800, h: 480, alt: 'The EQs of bass, vocal, guitar and synth pad in one window, with clashes in red' })}
-</div>
-</section>
-
-<section class="band">
 <div class="pair even">
 <div><h2>${total} presets to start from</h2>
 <p>The mixing plugins sort theirs by what is on the track: vocals, talk and comedy, drums, guitars, bass, synths, jams, buses and mastering.</p>
@@ -124,16 +137,12 @@ ${media({ v: 'eq-all', w: 800, h: 480, alt: 'The EQs of bass, vocal, guitar and 
 </div>
 </section>`;
 
-const pluginBody = (p) => `<section class="hero product band">
-<div class="say">
-<p class="kind">${p.kind}</p>
-<h1 class="name">${p.name}</h1>
-<p class="lead">${esc(p.intro)}</p>
-<p class="acts"><a class="btn on" href="#get">Get ${p.name}</a><a class="btn" href="${repo(p.id)}">Source code</a></p>
-</div>
-<figure class="big">${media(p.hero, true)}</figure>
-</section>
+const DEMO = { 'advanced-eq': 'eq', 'advanced-compressor': 'comp', 'advanced-limiter': 'limit', 'advanced-mb': 'mb', 'analog-synth': 'synth', 'in-key': 'tune' };
+const pluginBody = (p) => `${scene(DEMO[p.id], { level: 1, product: true })}
+<section class="band"><div class="window">${media(p.hero)}</div>
+<div class="under"><p class="lead">${esc(p.intro)}</p><p><a class="btn" href="${repo(p.id)}">Source code</a></p></div></section>
 ${p.sections.length ? `<section class="band">${p.sections.map((s) => `<div class="pair feature"><div><h2>${esc(s.h)}</h2><p>${esc(s.p)}</p></div>${media(s.m)}</div>`).join('\n')}</section>` : ''}
+${p.id === 'advanced-eq' ? scene('clash') : ''}
 ${p.groups ? `<section class="band"><div class="quad">${p.groups.map((g) => `<div><h2>${esc(g.h)}</h2><p>${esc(g.p)}</p></div>`).join('')}</div></section>` : ''}
 <section class="band field"><div class="pair even">
 <div><h2>Also in there</h2><ul class="ticks">${p.list.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>${p.guide ? `<p><a href="${p.guide}">Read the user guide</a></p>` : ''}</div>
@@ -144,7 +153,7 @@ ${p.groups ? `<section class="band"><div class="quad">${p.groups.map((g) => `<di
 <section class="band" id="get"><h2>Get ${p.name}</h2>
 <p>${status} You need CMake, Git and a C++ compiler; <a href="get.html">the full steps are here</a>.</p>
 ${code(p.build)}
-${p.note ? `<p class="dim">${esc(p.note)}</p>` : ''}</section>`;
+${p.note ? `<p class="dim">${esc(p.note)}</p>` : ''}<p class="dim">${demoNote}</p></section>`;
 
 function code(text) { return `<div class="code"><button type="button" class="btn copy">Copy</button><pre><code>${esc(text)}</code></pre></div>`; }
 
