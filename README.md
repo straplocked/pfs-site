@@ -1,2 +1,38 @@
 # pfs-site
-Website for the Probably Fine Software audio plugins
+
+Website for the Probably Fine Software audio plugins: a home page, a page for each plugin, and a page on how to get them. Plain HTML, CSS and a little JavaScript, with no dependencies.
+
+## Build
+
+Needs Node 20 or newer.
+
+```bash
+node build.mjs                          # writes dist/
+python3 -m http.server -d dist 8000     # look at it on http://localhost:8000
+```
+
+## Change something
+
+| What | Where |
+|---|---|
+| The site's name, and its address once there is one | `site.config.mjs` |
+| Text, presets, formats and pictures for each plugin | `plugins.mjs` |
+| A plugin that is on the way | `comingSoon` in `plugins.mjs` |
+| Home page, "Get the plugins" page, header and footer | `build.mjs` |
+| Look | `src/style.css` (colors and type from the PFS design system) |
+| Pictures and clips | `src/media`, taken from the `docs` folders of the plugin repos |
+
+Clips are `.mp4` files with a `.jpg` of the same name as the still. To turn a GIF into one:
+
+```bash
+ffmpeg -i in.gif -movflags +faststart -pix_fmt yuv420p -crf 23 src/media/name.mp4
+ffmpeg -ss 3 -i src/media/name.mp4 -frames:v 1 -q:v 3 src/media/name.jpg
+```
+
+## Publish
+
+Nothing is published automatically. `.github/workflows/publish.yml` puts the site on GitHub Pages when it is started by hand.
+
+## License
+
+GPL-3.0, like the plugins. The fonts in `src/fonts` are under the SIL Open Font License; their license texts are next to them.
