@@ -207,4 +207,4 @@ html:not(.ready) [data-play]{opacity:.6}
 .scene .kind{font-size:1.1rem}
 @media(max-width:860px){.scene .kind{font-size:.95rem}}
 @media(max-width:860px){.s-tune .say{width:auto}.scene:first-child .say{padding-top:112px}}
-@media(max-width:860px){.product .start{display:none!important}.scene.product{min-height:740px}} /* the player at the bottom does the same job */
+@media(max-width:860px){.product .start,.product .lead{display:none!important}.scene.product{min-height:740px}} /* the player at the bottom does the same job */
