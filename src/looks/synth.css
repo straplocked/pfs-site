@@ -1,0 +1,20 @@
+/* Synth: a black panel between two walnut cheeks, with white screen-printed lines. */
+:root{
+  --bg:#121110;--stage:#0d0c0b;--panel:#1b1917;--surface:#0b0a09;--grid:#34302b;--grid-strong:#4d463e;--fg:#f4efe6;--fg-dim:#b3aa9d;--soft:#d9d1c4;--accent:#ff7a2e;
+  --plate:url(walnut.webp) left top/34px 260px repeat-y,url(walnut.webp) right 40%/34px 260px repeat-y,linear-gradient(180deg,#26231f,#141210);--ink:#f4efe6;--edge:inset 0 1px 0 rgba(255,255,255,.14),0 1px 0 #000,0 10px 26px rgba(0,0,0,.55);
+  --press:rgba(255,255,255,.09);--lamp:#ff7a2e;--nav:#1b1917;--wordmark:400 1.12rem/1 Michroma,sans-serif;--lettering:Michroma,sans-serif;--weight:400;
+  --key:linear-gradient(180deg,#3a3530,#1d1a17);--key-line:#5d554b;--key-ink:#f4efe6;--key-shadow:var(--inset),0 3px 6px rgba(0,0,0,.45);--digits:#ff8a3c;--glassy:#160a04;
+}
+.top,.rail{background:var(--plate)}
+h1{font-size:clamp(1.7rem,3.4vw,2.7rem)}
+.top{padding-inline:max(5vw,54px,calc((100vw - 1240px)/2))}
+.word svg{color:#ff7a2e}
+.band h2{padding-top:14px;border-top:2px solid var(--soft)}
+.unit{border:0;border-radius:4px;box-shadow:0 0 0 1px #000,0 12px 26px rgba(0,0,0,.5)}
+.unit:hover .face::before{border-color:var(--accent)}
+.face{position:relative;border-top:0;padding:28px 30px 32px;background:linear-gradient(180deg,#26231f,#181614)}
+.face::before{content:"";position:absolute;inset:10px;border:1.5px solid rgba(244,239,230,.55);border-radius:7px;pointer-events:none}
+.unit h3{font-size:1.02rem}.unit h3 a::before{content:"";display:inline-block;width:9px;height:9px;margin-right:11px;border-radius:50%;background:var(--accent);box-shadow:0 0 9px var(--accent)}
+footer.band{border:0;background:url(walnut.webp) left top/34px 260px repeat-y,url(walnut.webp) right 40%/34px 260px repeat-y,#1a1815;padding-inline:max(5vw,56px,calc((100vw - 1240px)/2))}
+@media(max-width:760px){.rail{padding-inline:20px 18px!important;background:url(walnut.webp) left top/11px 260px repeat-y,url(walnut.webp) right 40%/11px 260px repeat-y,linear-gradient(180deg,#26231f,#141210)!important}.word{font-size:.74rem!important}footer.band{padding-inline:32px;background-size:14px 260px,14px 260px,auto}}
+.word span{-webkit-text-stroke:.35px}

@@ -15,15 +15,17 @@ python3 -m http.server -d dist 8000     # look at it on http://localhost:8000
 
 | What | Where |
 |---|---|
-| The site's name, and its address once there is one | `site.config.mjs` |
+| The site's name, its look, and its address once there is one | `site.config.mjs` |
 | Text, presets, formats and pictures for each plugin | `plugins.mjs` |
 | Home page, "Get the plugins" page, header and footer | `build.mjs` |
 | The stage at the top: the wraparound carousel, or one window on a plugin's page | `src/hero.js` |
 | The playable plugin windows: what is redrawn and which controls work | `src/windows.js` |
 | Pictures of the plugin interfaces behind the live parts, at twice the size | `src/ui` |
 | The four songs, and the effects and synth behind the windows | `src/sound.js` |
-| Sound on and off, the clock, the song picker, the big knobs on phones | `src/engine.js` |
-| Look | `src/style.css` (colors and type from the PFS design system) |
+| Sound on and off, the clock, the big knobs on phones | `src/engine.js` |
+| The player in the menu bar: live meter, song list, play and stop | `src/player.js` |
+| Layout | `src/style.css` |
+| The four looks (rack, console, valve, synth): colors, faceplates, lettering | `src/looks`; `look` in `site.config.mjs` picks one |
 | Pictures and clips | `src/media`, taken from the `docs` folders of the plugin repos |
 
 `src/sound.js` runs in three places: in a worker to make the songs, in the page to draw, and in an AudioWorklet to play. So the picture always shows what the sound does. It is written for this site and is not the plugins' own code.

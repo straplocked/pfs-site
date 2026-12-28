@@ -1,0 +1,18 @@
+/* Valve: deep red anodised plates, engraved cream lettering and warm meter light. */
+:root{
+  --bg:#141010;--stage:#0e0a0a;--panel:linear-gradient(180deg,#241a19,#1b1413);--surface:#0c0908;--grid:#3d2c2a;--grid-strong:#5b413d;--fg:#f8efe2;--fg-dim:#bfaea2;--soft:#e2d3c4;--accent:#ffb347;
+  --red:url(brushed.webp) 0 0/800px 240px,linear-gradient(180deg,#a32a24,#7a1815 60%,#641210);--plate:var(--red);--ink:#fdf0dc;--edge:inset 0 1px 0 rgba(255,200,180,.5),inset 0 -1px 0 #3c0807,0 1px 0 #000,0 10px 26px rgba(0,0,0,.55);
+  --press:rgba(0,0,0,.22);--lamp:#ffc766;--nav:#241a19;--wordmark:500 1.4rem/1 Jost,sans-serif;--track:.16em;--lettering:Jost,sans-serif;--weight:500;
+  --key:linear-gradient(180deg,#2d2321,#120d0c);--key-line:#2c0605;--key-ink:#fdf0dc;--key-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 1px 0 rgba(255,170,150,.35),0 3px 6px rgba(0,0,0,.4);--digits:#ffb347;--glassy:#1c0f04;
+}
+.top,.rail{background:var(--plate)}
+h1,h2,h3{font-family:Jost,sans-serif;font-weight:500}
+.top,.rail,.face,footer.band{background-blend-mode:soft-light,normal}
+.top .word,.top nav{text-shadow:0 -1px 0 rgba(40,0,0,.7)}
+.top::before,.top::after,.face::before,.face::after{content:"";position:absolute;width:18px;height:18px;background:url(screw.svg)}.top::before,.top::after{top:50%;margin-top:-9px}.top::before{left:14px}.top::after{right:14px;transform:rotate(70deg)}
+.field{background:radial-gradient(90% 130% at 50% 0,#3a2517,#1d1412 70%)}
+.unit{border:0;border-radius:3px;box-shadow:0 0 0 1px #000,0 12px 26px rgba(0,0,0,.5)}
+.face{position:relative;border-top:1px solid #000;padding:20px 46px 26px;background:var(--red);color:#fdf0dc;box-shadow:inset 0 1px 0 rgba(255,200,180,.5)}.face::before,.face::after{top:24px}.face::before{left:14px}.face::after{right:14px;transform:rotate(55deg)}
+.unit h3{font-size:1.45rem}.face a:hover{color:inherit}.unit:hover .face{filter:brightness(1.15)}
+footer.band{background:var(--red);border-top:1px solid #000}footer p{color:#fdf0dc}footer a:hover{color:inherit}
+@media(max-width:1000px){.top::before,.top::after{display:none}}@media(max-width:760px){.word{letter-spacing:.07em;font-size:1.05rem!important}}

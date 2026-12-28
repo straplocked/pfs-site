@@ -5,11 +5,17 @@ import plugins from './plugins.mjs';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const repo = (id) => `${site.github}/${id}`;
-const mark = '<svg viewBox="0 0 48 48" width="26" height="26" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="none" stroke="currentColor" stroke-width="4"/><path d="M24 7v17" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="24" cy="24" r="4" fill="currentColor"/></svg>';
+// A wave that starts round and ends square.
+const mark = '<svg viewBox="0 0 56 32" width="44" height="25" aria-hidden="true"><path d="M3 16C6 2 14 2 17 16s11 14 14 0V5h11v22h11V16" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+const themeColor = { rack: '#c3c6c9', console: '#566673', valve: '#8d1f1c', synth: '#121110' }[site.look];
 
 const media = (m, eager) => m.v
   ? `<div class="clip"><video src="media/${m.v}.mp4" poster="media/${m.v}.jpg" width="${m.w}" height="${m.h}" muted loop playsinline preload="none" aria-label="${esc(m.alt)}"></video><button type="button">Play</button></div>`
   : `<img src="media/${m.i}" width="${m.w}" height="${m.h}" alt="${esc(m.alt)}"${eager ? '' : ' loading="lazy"'}>`;
+
+// The player in the menu bar: src/player.js.
+const player = `<div class="deck"><button type="button" class="open" aria-expanded="false" aria-controls="tracks" aria-label="Music"><canvas width="180" height="102"></canvas><span>Listen</span><svg viewBox="0 0 12 8" width="12" height="8" aria-hidden="true"><path d="M1.5 1.5L6 6l4.5-4.5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+<div class="tracks" id="tracks" hidden><p class="status" role="status"></p><div class="songs"></div><button type="button" class="stop">Play</button></div></div>`;
 
 function page({ file, title, description, search, image, accent, body }) {
   const live = body.includes('data-windows');
@@ -19,7 +25,7 @@ function page({ file, title, description, search, image, accent, body }) {
 <meta property="og:image" content="${site.url}/media/${image}">
 <meta name="twitter:card" content="summary_large_image">` : '';
   writeFileSync(`dist/${file}`, `<!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-look="${site.look}">
 <head>
 <meta charset="utf-8">
 <title>${esc(full)}</title>
@@ -30,15 +36,17 @@ ${process.env.PREVIEW ? `<meta name="claude:search" content="${esc(search || des
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:type" content="website">
 ${og}
-<meta name="theme-color" content="#020205">
+<meta name="theme-color" content="${themeColor}">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="preload" href="fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/barlow-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="looks/${site.look}.css" id="look">
 </head>
 <body class="${live ? 'live' : ''}"${accent ? ` style="--accent:${accent}"` : ''}>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
-<a class="word" href="index.html">${mark}<span>${esc(site.shortName)}</span></a>
+<div class="rail"><a class="word" href="index.html">${mark}<span>${esc(site.shortName)}</span></a>
+${player}</div>
 <nav aria-label="Main"><a href="index.html#plugins">Plugins</a><a href="get.html"${here('get.html')}>Get them</a><a href="${site.github}">GitHub</a></nav>
 </header>
 <main id="main">
@@ -50,7 +58,7 @@ ${body}
 <ul>${plugins.map((p) => `<li><a href="${p.id}.html"${here(`${p.id}.html`)}>${p.name}</a></li>`).join('')}</ul>
 <ul><li><a href="get.html">Get the plugins</a></li><li><a href="${site.github}">Source on GitHub</a></li><li><a href="${repo('pfs-site')}">Source of this site</a></li></ul>
 </footer>
-${live ? `${floating}\n${['sound', 'engine', 'windows', 'hero'].map((f) => `<script src="${f}.js"></script>`).join('\n')}\n` : ''}<script src="site.js"></script>
+${['sound', 'engine', 'player', ...(live ? ['windows', 'hero'] : []), 'site'].map((f) => `<script src="${f}.js"></script>`).join('\n')}
 </body>
 </html>
 `);
@@ -74,7 +82,7 @@ const hero = (list, title) => {
   const info = Object.fromEntries(list.map((p) => [p.window, { name: p.name, hint: p.hint, page: `${p.id}.html` }]));
   return `<section class="hero${many ? '' : ' single'}" data-windows="${list.map((p) => p.window).join(' ')}">
 <script type="application/json">${JSON.stringify(info).replace(/</g, '\\u003c')}</script>
-<div class="bar">${title}<div class="songs"></div><button type="button" class="play" data-play="Play"><span>Play</span></button></div>
+<div class="bar">${title}</div>
 <div class="stage"></div>
 ${many ? `<button type="button" class="turn prev" aria-label="Previous plugin"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button><button type="button" class="turn next" aria-label="Next plugin"><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8"/></svg></button>` : ''}
 <div class="now">${many ? '<h2></h2>' : ''}<p></p>${many ? '<a href="#plugins"></a>' : '<a href="#get">Get it</a><button type="button" class="small reset">Reset</button>'}</div>
@@ -82,7 +90,6 @@ ${many ? `<button type="button" class="turn prev" aria-label="Previous plugin"><
 ${many ? '<div class="pick"><div class="tabs"></div><button type="button" class="small reset">Reset</button></div>' : ''}
 </section>`;
 };
-const floating = '<button type="button" class="play float" data-play="Play"><span>Play</span></button>';
 const demoNote = 'The windows you can play with on this site are the plugins\' real interfaces, with the main controls working. The songs are made by code and the sound is a simplified version for the browser, not the plugins\' exact sound.';
 
 const home = `${hero(playable, `<h1>Open source plugins you can play right here</h1>`)}

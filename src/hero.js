@@ -45,7 +45,7 @@ for (const k of IDS) {
   panel.append(el);
 }
 if (tabs) IDS.forEach((k, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'tab'; b.dataset.k = k; b.style.setProperty('--c', E.real[k].accent); b.textContent = INFO[k].name.replace('Advanced ', ''); b.setAttribute('aria-label', INFO[k].name); b.addEventListener('click', () => to(i)); tabs.append(b); });
-E.picker($('.songs')); $('.reset').addEventListener('click', reset);
+$('.reset').addEventListener('click', reset);
 
 // ---- turning it: arrows, keys, a swipe, or a sideways scroll ----
 if (n > 1) {
@@ -75,7 +75,8 @@ E.draws.push((t, dt) => {
     for (const im of [sk, live]) { const iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height; c.f2.drawImage(im, 0, ih * 0.66, iw, ih * 0.34, 0, 0, 480, fh); }
   });
 });
-// Nothing is drawn while the stage is off the screen. The music plays on, with a button to stop it.
+// Nothing is drawn while the stage is off the screen. The music plays on; the player in the menu bar stops it.
 new IntersectionObserver(([e]) => { E.away = !e.isIntersecting; root.classList.toggle('away', E.away); }).observe(stage);
-E.start(0);
+for (const f of ['Space Grotesk', 'JetBrains Mono']) document.fonts?.load(`500 16px "${f}"`); // the plugin windows draw their text with these
+E.start(E.songI);
 }

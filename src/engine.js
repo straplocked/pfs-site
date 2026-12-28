@@ -1,4 +1,4 @@
-// The running song, the sound on/off, the clock that draws every frame, the big knobs, the song picker and the piano.
+// The running song, the sound on and off, the clock that draws every frame, the big knobs, the song picker and the piano.
 {
 const D = globalThis.SOUND, { SR, SONGS, clamp, db } = D, N = 256, FMIN = 32, FMAX = 17000, FN = 4096;
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -16,8 +16,9 @@ const BIN = new Float32Array(FN / 2).fill(-120);
 const signed = (v, d = 1) => `${v > 0.04 ? '+' : v < -0.04 ? '−' : ''}${Math.abs(v).toFixed(d)}`;
 const FMT = { db: (v) => `${signed(v)} dB`, hz: (f) => (f < 1000 ? `${Math.round(f)} Hz` : `${(f / 1000).toFixed(1)} kHz`), ms: (v) => `${v < 10 ? v.toFixed(1) : Math.round(v)} ms`, ratio: (v) => `${v.toFixed(1)}:1`, pct: (v) => `${Math.round(v * 100)}%`, q: (v) => v.toFixed(2) };
 
+const saved = () => { try { return clamp(Math.round(+sessionStorage.getItem('song')) || 0, 0, SONGS.length - 1); } catch { return 0; } };
 const st = D.defaults(); // everything the visitor can change
-const E = globalThis.CORE = { D, N, xf, fx, still, FMT, signed, st, clamp, db, T: 0, playing: false, song: SONGS[0], songI: 0, chain: null, stems: null, spec: new Float32Array(N), bin: BIN, ring: new Float32Array(FN), rp: 0, beat: 0, dirty: true, touched: false, before: [], draws: [], onsong: [], subs: [], held: new Map(), bypass: false };
+const E = globalThis.CORE = { D, N, xf, fx, still, FMT, signed, st, clamp, db, T: 0, playing: false, state: 'stopped', song: SONGS[saved()], songI: saved(), chain: null, stems: null, spec: new Float32Array(N), bin: BIN, ring: new Float32Array(FN), rp: 0, beat: 0, dirty: true, touched: false, before: [], draws: [], onsong: [], subs: [], held: new Map(), bypass: false };
 E.touch = () => { E.dirty = true; if (!E.touched) { E.touched = true; document.documentElement.classList.add('touched'); } };
 E.changed = () => { E.dirty = true; };
 
@@ -26,20 +27,29 @@ const cache = new Map(); let worker, pend = new Map();
 const bake = (i) => { if (cache.has(i)) return Promise.resolve(cache.get(i)); if (pend.has(i)) return pend.get(i).p; let ok; const p = new Promise((r) => { ok = r; }), done = (s) => { if (cache.has(i)) return; if (cache.size > 2) for (const k of cache.keys()) if (k !== E.songI) { cache.delete(k); break; } cache.set(i, s); pend.delete(i); ok(s); }; pend.set(i, { p, done });
   const here = () => setTimeout(() => done(D.makeSong(i)), 60); try { worker ||= (() => { const w = new Worker('sound.js'); w.onmessage = (e) => pend.get(e.data.i)?.done(e.data.st); return w; })(); worker.onerror = () => { worker = { postMessage() {} }; for (const k of pend.keys()) setTimeout(() => pend.get(k)?.done(D.makeSong(k)), 60); }; worker.postMessage(i); setTimeout(() => { if (!cache.has(i) && pend.has(i)) here(); }, 12000); } catch { here(); } return p; };
 E.pick = async (i) => {
-  E.songI = i; document.documentElement.classList.add('baking'); for (const b of document.querySelectorAll('[data-song]')) b.setAttribute('aria-checked', +b.dataset.song === i);
+  E.songI = i; try { sessionStorage.setItem('song', i); } catch {} document.documentElement.classList.add('baking'); tell(); for (const b of document.querySelectorAll('[data-song]')) b.setAttribute('aria-checked', +b.dataset.song === i);
   const s = await bake(i); if (E.songI !== i) return; E.song = SONGS[i]; E.stems = s; st.notes = E.song.notes = E.song.notes.map((n) => ({ ...n, user: 0 })); E.chain = new D.Chain(E.song, s); E.chain.set(st); sync = null;
-  node?.port.postMessage({ i, st: s, pos: 0 }); document.documentElement.classList.remove('baking'); document.documentElement.classList.add('ready'); document.documentElement.dataset.mood = E.song.id; for (const f of E.onsong) f(E.song, i); E.dirty = true;
+  node?.port.postMessage({ i, st: s, pos: 0 }); document.documentElement.classList.remove('baking'); document.documentElement.classList.add('ready'); if (!E.live) { st.vox = E.song.voice; node?.port.postMessage({ params: st }); } tell(); document.documentElement.dataset.mood = E.song.id; for (const f of E.onsong) f(E.song, i); E.dirty = true;
 };
 E.picker = (box) => {
   box.setAttribute('role', 'radiogroup'); box.setAttribute('aria-label', 'Song');
-  SONGS.forEach((s, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'song'; b.dataset.song = i; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', i === 0); b.innerHTML = `<i class="art ${s.id}"></i><span><b>${s.kind}</b><small>${s.bpm} BPM</small></span>`; b.addEventListener('click', () => { E.pick(i); if (!E.playing) E.sound(true); }); box.append(b); });
+  SONGS.forEach((s, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'song'; b.dataset.song = i; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', i === E.songI); b.innerHTML = `<i class="art ${s.id}"></i><span><b>${s.kind}</b><small>${s.bpm} BPM</small></span>`; b.addEventListener('click', () => { if (i !== E.songI || !E.stems) E.pick(i); E.sound(true); }); box.append(b); });
 };
 
 // ---- sound ----
-let ctx, node, sync, sent = 0;
+// Four states: stopped, loading, playing, stopping (the music fades out for a second). player.js shows them.
+const LEVEL = 0.85, FADE = 1.1;
+let ctx, gain, node, sync, sent = 0, want = false, ending = 0;
+const tell = () => { E.state = ending ? 'stopping' : want && (!E.playing || document.documentElement.classList.contains('baking')) ? 'loading' : E.playing ? 'playing' : 'stopped'; document.documentElement.dataset.sound = E.state; E.onstate?.(E.state); };
+E.toggle = () => E.sound(!want);
+E.stop = (at = FADE) => {
+  want = false; if (!E.playing || ending) return tell(); const t = ctx.currentTime; gain.gain.cancelScheduledValues(t); gain.gain.setValueAtTime(gain.gain.value, t); gain.gain.setTargetAtTime(0, t, at / 4.5);
+  ending = setTimeout(() => { ending = 0; node.port.postMessage({ play: false }); if (sync && E.chain && E.away) E.chain.pos = sync.pos; E.playing = false; sync = null; E.dirty = true; tell(); }, at * 1000); tell();
+};
 E.sound = async (on) => {
+  if (!on) return E.stop(); want = true; if (ending) { clearTimeout(ending); ending = 0; } if (gain) { gain.gain.cancelScheduledValues(ctx.currentTime); gain.gain.setTargetAtTime(LEVEL, ctx.currentTime, 0.04); } if (E.playing) return tell(); tell();
   if (on && !ctx) {
-    ctx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: SR, latencyHint: 'interactive' }); const gain = ctx.createGain(); gain.gain.value = 0.85; gain.connect(ctx.destination); ctx.resume();
+    ctx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: SR, latencyHint: 'interactive' }); gain = ctx.createGain(); gain.gain.value = LEVEL; E.meter = ctx.createAnalyser(); E.meter.fftSize = 2048; E.meter.smoothingTimeConstant = 0.6; E.meter.minDecibels = -72; E.meter.maxDecibels = -18; gain.connect(E.meter); E.meter.connect(ctx.destination); ctx.resume();
     try {
       try { await ctx.audioWorklet.addModule('sound.js'); } catch { const t = await (await fetch('sound.js')).text(); await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([t], { type: 'text/javascript' }))); }
       node = new AudioWorkletNode(ctx, 'song', { numberOfInputs: 0, outputChannelCount: [2] }); node.port.onmessage = ({ data }) => { if (data.song === E.song.id) sync = data; }; node.connect(gain);
@@ -49,10 +59,9 @@ E.sound = async (on) => {
     }
     if (E.stems) node.port.postMessage({ i: SONGS.indexOf(E.song), st: E.stems, pos: E.chain.pos });
   }
-  if (!ctx) return; if (on) await ctx.resume(); sync = null; E.dirty = true; node.port.postMessage(on ? { ...(E.chain ? { pos: E.chain.pos } : {}), play: true } : { play: false }); E.playing = on;
-  for (const b of document.querySelectorAll('[data-play]')) { b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', on ? 'Stop' : 'Play'); const s = b.querySelector('span'); if (s) s.textContent = on ? 'Stop' : b.dataset.play || 'Play'; } document.documentElement.classList.toggle('playing', on);
+  if (!node) return; await ctx.resume(); if (!want || E.playing) return tell(); sync = null; E.dirty = true; node.port.postMessage({ ...(E.chain ? { pos: E.chain.pos } : {}), ...(E.live ? {} : { params: st }), play: true }); E.playing = true; tell();
 };
-document.addEventListener('visibilitychange', () => { if (document.hidden && E.playing) E.sound(false); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && E.playing) E.stop(0.2); });
 
 // ---- the clock ----
 const L = new Float32Array(8192), R = new Float32Array(8192); let last = 0;
@@ -65,7 +74,7 @@ function frame(ms) {
   n = Math.min(n, 8192); if (E.T < 0.05) n = 8192; c.run(L, R, n); for (let i = 0; i < n; i++) { E.ring[E.rp] = (L[i] + R[i]) / 2; E.rp = (E.rp + 1) % FN; }
   E.st16 = c.pos / E.song.step; E.beat = Math.exp(-(E.st16 % 4) * 0.9); spectrum((i) => E.ring[(E.rp + i) % FN], E.spec, Math.exp(-dt * 9)); for (const f of E.draws) f(E.T, dt); for (const f of E.subs) f();
 }
-E.start = (i = 0) => { for (const b of document.querySelectorAll('[data-play]')) b.addEventListener('click', () => E.sound(!E.playing)); E.pick(i); requestAnimationFrame(frame); };
+E.start = (i = 0) => { E.live = true; E.pick(i); requestAnimationFrame(frame); };
 
 // ---- a knob you can really turn ----
 E.knob = ({ label, min, max, get, set, fmt = FMT.db, log = false, def, big = false, color }) => {
