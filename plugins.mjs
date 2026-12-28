@@ -227,8 +227,8 @@ export default [
     id: 'advanced-saturator', name: 'Advanced Saturator', kind: 'Saturation', accent: '#ff9a3c', presets: 71,
     line: 'Warmth, grit and outright destruction, with 28 styles on up to six bands.',
     intro: 'One big Drive knob when that is all you want. Split the sound and connect modulation when it is not. The display shows the curve and the harmonics of the style you picked.',
-    card: { i: 'saturator.webp', w: 1120, h: 700, alt: 'Advanced Saturator with three bands, a tube style and its modulation' },
-    hero: { i: 'saturator.webp', w: 1120, h: 700, alt: 'Advanced Saturator with three bands, a tube style and its modulation' },
+    card: { i: 'saturator.webp', w: 2240, h: 1400, alt: 'Advanced Saturator with three bands, a tube style and its modulation' },
+    hero: { i: 'saturator.webp', w: 2240, h: 1400, alt: 'Advanced Saturator with three bands, a tube style and its modulation' },
     tour: [ // center and zoom on the picture above, then the words
       { at: [0.37, 0.23, 1.6], h: 'Split the sound', p: 'Up to six bands, each with a style of its own.' },
       { at: [0.2, 0.54, 2.3], h: '28 styles, one big Drive', p: 'And a SLAM button for another 20 dB.' },
@@ -277,8 +277,8 @@ export default [
     id: 'advanced-deesser', name: 'Advanced De-Esser', kind: 'De-esser', accent: '#2fd6c8', presets: 34,
     line: 'Turns down sharp S sounds and harsh highs without dulling the rest.',
     intro: 'Teal is what gets taken away, green is what comes out. The default settings suit most voices.',
-    card: { i: 'deesser.webp', w: 1056, h: 680, alt: 'Advanced De-Esser showing what it takes out of a voice' },
-    hero: { i: 'deesser.webp', w: 1056, h: 680, alt: 'Advanced De-Esser showing what it takes out of a voice' },
+    card: { i: 'deesser.webp', w: 2112, h: 1360, alt: 'Advanced De-Esser showing what it takes out of a voice' },
+    hero: { i: 'deesser.webp', w: 2112, h: 1360, alt: 'Advanced De-Esser showing what it takes out of a voice' },
     tour: [ // center and zoom on the picture above, then the words
       { at: [0.5, 0.2, 1.6], h: 'Every S, caught', p: 'Each dip is one S on its way down, with the amount written on it.' },
       { at: [0.45, 0.79, 2], h: 'Only the harsh part', p: 'Two lines mark the range where it listens and works.' },
