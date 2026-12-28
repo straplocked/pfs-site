@@ -1,5 +1,6 @@
-// Everything the site says about each plugin. Checked against the plugin repos on 2026-12-27.
+// Everything the site says about each plugin. Checked against the plugin repos on 2026-12-28.
 // Media names refer to src/media; { v } is a video (.mp4 with a .jpg poster), { i } an image.
+// `window` is the playable window in src/windows.js, if there is one; `hint` says what to try in it.
 const cmake = (repo) => `git clone --recursive https://github.com/straplocked/${repo}.git
 cd ${repo}
 cmake -B build -DCMAKE_BUILD_TYPE=Release
@@ -7,13 +8,14 @@ cmake --build build --config Release`;
 
 export default [
   {
-    id: 'advanced-eq', name: 'Advanced EQ', kind: 'Equalizer', accent: '#7aff3a', presets: 129,
+    id: 'advanced-eq', window: 'eq', hint: 'Pull the four dots', name: 'Advanced EQ', kind: 'Equalizer', accent: '#7aff3a', presets: 129,
     line: '24 bands, dynamic and spectral EQ, and the EQ of every track in one window.',
     intro: 'Click the curve to make a band and drag it where you want it. Any band can react to the music, and a spectral band turns down only the frequencies that stick out.',
     card: { v: 'eq-drag', w: 800, h: 480, alt: 'Dragging a band in Advanced EQ while the spectrum moves behind the curve' },
     hero: { i: 'eq.png', w: 1100, h: 660, alt: 'Advanced EQ with a high-pass, a bell at 2.5 kHz and a high shelf over a live spectrum' },
     sections: [
       { h: 'Every EQ in the song, side by side', p: 'All EQs shows the curve, spectrum and clashes of each track that has an Advanced EQ on it. Move, add, bypass or remove bands on any of them without opening another plugin window. The tracks need to run in the same host process.', m: { v: 'eq-all', w: 800, h: 480, alt: 'Moving a band of the vocal EQ from the window of the guitar EQ' } },
+      { h: 'Find what hides what', p: 'Clashes shows where another track covers this one, marked right on the graph. Advanced EQ and Advanced MB both read the spectrum of the other tracks that carry one of these plugins.', m: { i: 'eq-clashes.png', w: 1100, h: 660, alt: 'Advanced EQ with the frequency clashes between two tracks marked' } },
       { h: 'Turn down the whistle, keep the rest', p: 'A spectral band looks inside its own range and lowers only what pokes out. Here a tone at 880 Hz is pulled down while its neighbors stay where they were. Density and tilt are adjustable.', m: { v: 'eq-spectral', w: 800, h: 480, alt: 'A spectral band at 880 Hz lowering a single tone' } },
       { h: 'Bands that move with the music', p: 'Turn on Dyn and a band follows the level, up or down. The threshold can set itself, and the trigger can be another frequency range or the sidechain.', m: { i: 'eq-dynamic.png', w: 1100, h: 660, alt: 'A dynamic bell at 250 Hz with its range drawn below the curve' } },
       { h: 'Zoom in when it gets crowded', p: 'Drag the frequency scale to zoom. Double-click a dot to type a frequency, a gain or a note name such as A4, and press ? for every mouse and key shortcut.', m: { v: 'eq-zoom', w: 800, h: 480, alt: 'Zooming into the frequency axis by dragging the scale' } },
@@ -30,7 +32,7 @@ export default [
     formats: { VST3: 1, AU: 1, CLAP: 1, Standalone: 1 }, build: cmake('advanced-eq'),
   },
   {
-    id: 'advanced-compressor', name: 'Advanced Compressor', kind: 'Compressor', accent: '#7aff3a', presets: 76,
+    id: 'advanced-compressor', window: 'comp', hint: 'Turn the threshold down', name: 'Advanced Compressor', kind: 'Compressor', accent: '#7aff3a', presets: 76,
     line: '14 styles, a six-band sidechain EQ, and triggers from MIDI or the song tempo.',
     intro: 'Pick a style, set the threshold, and watch the curve, the spectrum and the gain reduction in one place. Hear GR lets you listen to exactly what is being compressed.',
     card: { i: 'comp.png', w: 960, h: 620, alt: 'Advanced Compressor with its curve, spectrum, gain reduction and main knobs' },
@@ -53,7 +55,7 @@ export default [
     note: 'CLAP is supported in the code but is not part of the normal build yet.',
   },
   {
-    id: 'advanced-limiter', name: 'Advanced Limiter', kind: 'Limiter', accent: '#ff6633', presets: 45,
+    id: 'advanced-limiter', window: 'limit', hint: 'Push the gain slider up', name: 'Advanced Limiter', kind: 'Limiter', accent: '#ff6633', presets: 45,
     line: 'True peak limiting with loudness targets, from mono up to 9.1.6.',
     intro: 'Eight limiter styles, a scrolling display of what was caught, and loudness meters that tell you how far you are from the target.',
     card: { i: 'limiter.png', w: 1056, h: 726, alt: 'Advanced Limiter with scrolling waveform, gain reduction and loudness meter' },
@@ -75,7 +77,7 @@ export default [
     formats: { VST3: 1, AU: 1, CLAP: 1, Standalone: 1 }, build: cmake('advanced-limiter'),
   },
   {
-    id: 'advanced-mb', name: 'Advanced MB', kind: 'Multiband dynamics', accent: '#7aff3a', presets: 58,
+    id: 'advanced-mb', window: 'mb', hint: 'Drag a band’s dashed line down', name: 'Advanced MB', kind: 'Multiband dynamics', accent: '#7aff3a', presets: 58,
     line: 'Up to six bands that compress or expand, placed anywhere on the spectrum.',
     intro: 'Put a band only where you need one and leave the rest of the sound alone. The graph shows how far each band may go, what it is doing now, and the sum of them all.',
     card: { i: 'mb.png', w: 1100, h: 660, alt: 'Advanced MB with three bands, their gain curves and the band panel' },
@@ -97,7 +99,7 @@ export default [
     formats: { VST3: 1, AU: 1, CLAP: 1, Standalone: 1 }, build: cmake('advanced-mb'),
   },
   {
-    id: 'analog-synth', name: 'AnalogSynth', kind: 'Synthesizer', accent: '#00ff88', presets: 62,
+    id: 'analog-synth', window: 'synth', hint: 'Play the keys, sweep the cutoff', name: 'AnalogSynth', kind: 'Synthesizer', accent: '#00ff88', presets: 62,
     line: 'A six-voice analog-style synth with five filter models and a row of effects.',
     intro: 'Three oscillators, a sub and noise go into the filter of your choice. Each voice drifts a little, the way hardware does.',
     card: { i: 'synth.png', w: 1402, h: 799, alt: 'AnalogSynth with three oscillators, filter, mixer, scope, envelopes and keyboard' },
@@ -121,11 +123,11 @@ export default [
     formats: { VST3: 1, AU: 1, CLAP: 0, Standalone: 1 }, build: cmake('analog-synth'),
   },
   {
-    id: 'in-key', name: 'InKey', kind: 'Vocal pitch editor', accent: '#ff4466', presets: 20,
+    id: 'in-key', window: 'tune', hint: 'Press Quantize, then drag a note', name: 'InKey', kind: 'Vocal pitch editor', accent: '#a87bff', presets: 20,
     line: 'Record a vocal, see the notes, and drag them into tune.',
     intro: 'InKey captures a take from your DAW and turns it into notes on a piano roll. Move them, stretch them, or snap them all to a scale.',
-    card: { i: 'inkey.png', w: 908, h: 705, alt: 'InKey showing a sung line as colored notes on a piano roll' },
-    hero: { i: 'inkey.png', w: 908, h: 705, alt: 'InKey showing a sung line as colored notes on a piano roll' },
+    card: { i: 'inkey.webp', w: 1400, h: 925, alt: 'InKey showing a sung line as colored notes on a piano roll' },
+    hero: { i: 'inkey.webp', w: 1400, h: 925, alt: 'InKey showing a sung line as colored notes on a piano roll' },
     sections: [],
     groups: [
       { h: 'Keep the voice natural', p: 'Pitch moves separately from the formants, so a shifted note still sounds like the same singer.' },
@@ -143,9 +145,102 @@ export default [
     ],
     formats: { VST3: 1, AU: 1, CLAP: 0, Standalone: 1 }, build: cmake('in-key'),
   },
-];
-
-export const comingSoon = [
-  { name: 'Advanced De-Esser', line: 'Softens harsh S sounds.', repo: 'advanced-deesser' },
-  { name: 'Advanced Gate', line: 'Silences the noise between notes.', repo: 'advanced-gate' },
+  {
+    id: 'advanced-reverb', name: 'Advanced Reverb', kind: 'Reverb', accent: '#b07cff', presets: 63,
+    line: 'Twelve reverbs in one, from a small room to a choir that sings your tail.',
+    intro: 'Pick a type and see its tail as a landscape, each ridge a moment further back. Freeze it and play over it, or turn it backwards.',
+    card: { i: 'reverb.webp', w: 1200, h: 792, alt: 'Advanced Reverb with the shimmer and its tail drawn as a landscape' },
+    hero: { i: 'reverb.webp', w: 1200, h: 792, alt: 'Advanced Reverb with the shimmer and its tail drawn as a landscape' },
+    sections: [
+      { h: 'Change the space, keep the tail', p: 'Room, Chamber, Hall, Plate, Spring, Shimmer, Bloom, Cloud, Choir, Tape, Nonlinear and Swell. When you switch, the old tail rings out under the new one.', m: { v: 'reverb-types', w: 800, h: 528, alt: 'Switching between reverb types while the old tail rings out' } },
+      { h: 'Drag the decay', p: 'From 0.1 to 60 seconds, with a separate decay for the lows and the highs.', m: { v: 'reverb-decay', w: 800, h: 528, alt: 'Dragging the dots of the decay display' } },
+    ],
+    list: [
+      'Freeze, Infinite, and Reverse in pieces of up to 4 seconds',
+      'Pre-delay up to 2 seconds, also as a note length',
+      'Drive on the way in or on the tail, never on the dry signal',
+      'Ducking that keeps the reverb out of the way while you play',
+      'No latency',
+      'Undo and redo, A/B comparison, MIDI learn and a mini view',
+    ],
+    formats: { VST3: 1, AU: 1, CLAP: 1, Standalone: 1 }, build: cmake('advanced-reverb'),
+  },
+  {
+    id: 'advanced-delay', name: 'Advanced Delay', kind: 'Delay', accent: '#ff6ab0', presets: 50,
+    line: 'Ping pong, tape and reverse echoes, and a freeze that turns tails into new parts.',
+    intro: 'The top shows every echo in time, left and right. Below it are the last seconds of echoes, ready to hold, flip and drag onto a track.',
+    card: { i: 'delay.webp', w: 960, h: 640, alt: 'Advanced Delay with its echoes in time and the recent tail below' },
+    hero: { i: 'delay.webp', w: 960, h: 640, alt: 'Advanced Delay with its echoes in time and the recent tail below' },
+    sections: [
+      { h: 'Freeze a tail and flip it', p: 'Freeze holds the last echoes for as long as you like. Play them in reverse, at half speed, or back and forth, then drag the result out as an audio file.', m: { v: 'delay-freeze', w: 800, h: 534, alt: 'Freezing a tail, reversing it and picking another piece' } },
+      { h: 'See the echoes before you hear them', p: 'Set times in notes or milliseconds, up to 5 seconds, with separate left and right and a tap tempo.', m: { v: 'delay-echo', w: 800, h: 534, alt: 'Dragging the delay time and the feedback' } },
+    ],
+    list: [
+      'Ping Pong, Pong Ping, Swap and Stereo',
+      'Pitch that climbs or falls with every repeat',
+      'Tape, Tube, Grit, Fold and Lo-Fi drive in the feedback',
+      'Filters with resonance, smear, movement, ducking and width',
+      'A Send button to echo one word and let it ring',
+      'No latency',
+    ],
+    formats: { VST3: 1, AU: 1, CLAP: 1, Standalone: 1 }, build: cmake('advanced-delay'),
+  },
+  {
+    id: 'advanced-saturator', name: 'Advanced Saturator', kind: 'Saturation', accent: '#ff9a3c', presets: 71,
+    line: 'Warmth, grit and outright destruction, with 28 styles on up to six bands.',
+    intro: 'One big Drive knob when that is all you want. Split the sound and connect modulation when it is not. The display shows the curve and the harmonics of the style you picked.',
+    card: { i: 'saturator.webp', w: 1120, h: 700, alt: 'Advanced Saturator with three bands, a tube style and its modulation' },
+    hero: { i: 'saturator.webp', w: 1120, h: 700, alt: 'Advanced Saturator with three bands, a tube style and its modulation' },
+    sections: [
+      { h: 'Split it, then move it', p: 'Drive each part of the sound on its own. Drag an LFO, a follower, an envelope, the XY pad or MIDI onto a knob, a band or a crossover.', m: { v: 'saturator-bands', w: 800, h: 500, alt: 'Splitting bands and connecting modulation' } },
+    ],
+    list: [
+      'Desks, tubes, tape, iron, guitar amps, clippers and effects',
+      'SLAM adds 20 dB of drive at the press of a button',
+      'Low cut in front of the drive, tone and high cut behind it',
+      'Tuned feedback, dynamics and a 4-band EQ in every band',
+      'Auto Gain, so you hear the character and not the volume',
+      'Oversampling up to 16x and mid/side',
+    ],
+    formats: { VST3: 1, AU: 1, CLAP: 1, Standalone: 1 }, build: cmake('advanced-saturator'),
+  },
+  {
+    id: 'advanced-gate', name: 'Advanced Gate', kind: 'Gate and expander', accent: '#3ab8ff', presets: 45,
+    line: 'Keeps bleed and noise out of a track, shapes drums, or ducks one track under another.',
+    intro: 'You see what goes in, what comes out, and the two lines where the gate opens and closes. Drag them.',
+    card: { i: 'gate.webp', w: 960, h: 620, alt: 'Advanced Gate on a snare microphone, with the bleed shown dark' },
+    hero: { i: 'gate.webp', w: 960, h: 620, alt: 'Advanced Gate on a snare microphone, with the bleed shown dark' },
+    sections: [
+      { h: 'Put the line where the bleed ends', p: 'The dark part is what the microphone picks up, the bright part is what gets through. Auto threshold follows how loud the track is, so a preset fits quiet and loud takes.', m: { v: 'gate-drag', w: 800, h: 518, alt: 'Dragging the threshold on the level display' } },
+      { h: 'Chop in time with the song', p: 'Trigger the gate from the track, a sidechain, MIDI notes or pulses in the song tempo.', m: { v: 'gate-sync', w: 800, h: 518, alt: 'The gate opening in the tempo of the song' } },
+    ],
+    list: [
+      'Six styles: Clean, Classic, Vocal, Guitar, Upward and Ducking',
+      'Hysteresis you can set, so the gate does not flutter',
+      'Attack from 0.01 ms, hold up to 1 s, lookahead up to 20 ms',
+      'A 6-band sidechain EQ with 11 shapes',
+      'Left/right or mid/side with adjustable link',
+      'Undo and redo, A/B comparison, MIDI learn and a mini view',
+    ],
+    formats: { VST3: 1, AU: 1, CLAP: 1, Standalone: 1 }, build: cmake('advanced-gate'),
+  },
+  {
+    id: 'advanced-deesser', name: 'Advanced De-Esser', kind: 'De-esser', accent: '#2fd6c8', presets: 34,
+    line: 'Turns down sharp S sounds and harsh highs without dulling the rest.',
+    intro: 'Teal is what gets taken away, green is what comes out. The default settings suit most voices.',
+    card: { i: 'deesser.webp', w: 1056, h: 680, alt: 'Advanced De-Esser showing what it takes out of a voice' },
+    hero: { i: 'deesser.webp', w: 1056, h: 680, alt: 'Advanced De-Esser showing what it takes out of a voice' },
+    sections: [
+      { h: 'It listens for the S, not the volume', p: 'Single Vocal recognizes an S by its balance of highs and body, so quiet and loud ones are treated alike. Allround works on cymbals, guitars, synths and whole mixes.', m: { v: 'deesser-voice', w: 720, h: 464, alt: 'De-essing a voice' } },
+    ],
+    list: [
+      'Wide Band turns everything down, Split Band only the highs',
+      'Lookahead up to 15 ms, or off for no latency',
+      'Listen to what triggers it, or to what is taken away',
+      'Trigger from another track',
+      'Stereo link up to 200 %, to work on only the middle or the sides',
+      'Undo and redo, A/B comparison, MIDI learn and a mini view',
+    ],
+    formats: { VST3: 1, AU: 1, CLAP: 1, Standalone: 1 }, build: cmake('advanced-deesser'),
+  },
 ];

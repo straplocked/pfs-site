@@ -1,6 +1,6 @@
 # pfs-site
 
-Website for the Probably Fine Software audio plugins: a home page, a page for each plugin, and a page on how to get them. Plain HTML, CSS and JavaScript, with no dependencies.
+Website for our open source audio plugins: a home page, a page for each plugin, and a page on how to get them. Plain HTML, CSS and JavaScript, with no dependencies.
 
 ## Build
 
@@ -17,15 +17,18 @@ python3 -m http.server -d dist 8000     # look at it on http://localhost:8000
 |---|---|
 | The site's name, and its address once there is one | `site.config.mjs` |
 | Text, presets, formats and pictures for each plugin | `plugins.mjs` |
-| A plugin that is on the way | `comingSoon` in `plugins.mjs` |
 | Home page, "Get the plugins" page, header and footer | `build.mjs` |
-| The hands-on demos: headings and hints | `SCENES` in `build.mjs` |
-| The demos: what they draw and which sound settings they change | `src/scenes.js` |
-| The jam that plays, and the effects and synth behind the demos | `src/dsp.js` |
+| The stage at the top: the wraparound carousel, or one window on a plugin's page | `src/hero.js` |
+| The playable plugin windows: what is redrawn and which controls work | `src/windows.js` |
+| Pictures of the plugin interfaces behind the live parts, at twice the size | `src/ui` |
+| The four songs, and the effects and synth behind the windows | `src/sound.js` |
+| Sound on and off, the clock, the song picker, the big knobs on phones | `src/engine.js` |
 | Look | `src/style.css` (colors and type from the PFS design system) |
 | Pictures and clips | `src/media`, taken from the `docs` folders of the plugin repos |
 
-`src/dsp.js` runs twice: in the page, to draw, and in an AudioWorklet, to play. So the picture always shows what the sound does. It is written for this site and is not the plugins' own code.
+`src/sound.js` runs in three places: in a worker to make the songs, in the page to draw, and in an AudioWorklet to play. So the picture always shows what the sound does. It is written for this site and is not the plugins' own code.
+
+The windows are pictures of the real plugin editors. `src/windows.js` redraws the graphs, knobs, values and meters on top, ported from the plugins' own drawing code. When a plugin's interface changes, take its picture again and check the positions there.
 
 Clips are `.mp4` files with a `.jpg` of the same name as the still. To turn a GIF into one:
 
