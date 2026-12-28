@@ -23,8 +23,9 @@ python3 -m http.server -d dist 8000     # look at it on http://localhost:8000
 | Pictures of the plugin interfaces behind the live parts, at twice the size | `src/ui` |
 | The four songs, and the effects and synth behind the windows | `src/sound.js` |
 | Sound on and off, the clock, the big knobs on phones | `src/engine.js` |
-| The player in the menu bar: live meter, song list, play and stop | `src/player.js` |
-| Layout | `src/style.css` |
+| The player in the menu bar: speaker icon, song list, play and stop | `src/player.js` |
+| The pinned scenes that follow the scroll, on the home page | `src/scenes.js` |
+| Layout, and the menu font (`--menu`) | `src/style.css` |
 | The four looks (rack, console, valve, synth): colors, faceplates, lettering | `src/looks`; `look` in `site.config.mjs` picks one |
 | Pictures and clips | `src/media`, taken from the `docs` folders of the plugin repos |
 

@@ -14,7 +14,7 @@ const media = (m, eager) => m.v
   : `<img src="media/${m.i}" width="${m.w}" height="${m.h}" alt="${esc(m.alt)}"${eager ? '' : ' loading="lazy"'}>`;
 
 // The player in the menu bar: src/player.js.
-const player = `<div class="deck"><button type="button" class="open" aria-expanded="false" aria-controls="tracks" aria-label="Music"><canvas width="180" height="102"></canvas><span>Listen</span><svg viewBox="0 0 12 8" width="12" height="8" aria-hidden="true"><path d="M1.5 1.5L6 6l4.5-4.5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+const player = `<div class="deck"><button type="button" class="open" aria-expanded="false" aria-controls="tracks" aria-label="Music"><canvas width="180" height="102"></canvas><svg viewBox="0 0 12 8" width="12" height="8" aria-hidden="true"><path d="M1.5 1.5L6 6l4.5-4.5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
 <div class="tracks" id="tracks" hidden><p class="status" role="status"></p><div class="songs"></div><button type="button" class="stop">Play</button></div></div>`;
 
 function page({ file, title, description, search, image, accent, body }) {
@@ -58,7 +58,7 @@ ${body}
 <ul>${plugins.map((p) => `<li><a href="${p.id}.html"${here(`${p.id}.html`)}>${p.name}</a></li>`).join('')}</ul>
 <ul><li><a href="get.html">Get the plugins</a></li><li><a href="${site.github}">Source on GitHub</a></li><li><a href="${repo('pfs-site')}">Source of this site</a></li></ul>
 </footer>
-${['sound', 'engine', 'player', ...(live ? ['windows', 'hero'] : []), 'site'].map((f) => `<script src="${f}.js"></script>`).join('\n')}
+${['sound', 'engine', 'player', ...(live ? ['windows', 'hero', ...(body.includes('class="pin') ? ['scenes'] : [])] : []), 'site'].map((f) => `<script src="${f}.js"></script>`).join('\n')}
 </body>
 </html>
 `);
@@ -94,30 +94,43 @@ const demoNote = 'The windows you can play with on this site are the plugins\' r
 
 const home = `${hero(playable, `<h1>Open source plugins you can play right here</h1>`)}
 
-<section class="band" id="plugins">
-<h2>All ${plugins.length} plugins</h2>
-<p class="lead">For mixing, tuning and playing. ${demoNote}</p>
-<div class="rack">
+<section class="pin ride"><div class="held">
+<div class="says">
+<div class="say on"><h2>Your scroll is the automation</h2><p>Keep going. You are opening up the EQ right now.</p><output></output></div>
+<div class="say"><h2>Now the compressor grabs on</h2><p>Every bit you scroll pulls the threshold further down.</p><output></output></div>
+<div class="say"><h2>And the limiter makes it loud</h2><p>More gain, and the peaks stay under the ceiling.</p><output></output></div>
+<button type="button" class="btn hear">Hear it</button>
+</div>
+<div class="deckwin" aria-hidden="true"></div>
+</div></section>
+
+<section class="pin line" id="plugins"><div class="held">
+<div class="band head"><h2>All ${plugins.length} plugins</h2><p>For mixing, tuning and playing.</p><div class="run" aria-hidden="true"><i></i></div></div>
+<div class="lane"><div class="rack">
 ${plugins.map(card).join('\n')}
-</div>
-</section>
+</div></div>
+</div></section>
 
-<section class="band field">
-<div class="pair even">
-<div><h2>${total} presets to start from</h2>
-<p>The mixing plugins sort theirs by what is on the track: vocals, talk and comedy, drums, guitars, bass, synths, jams, buses and mastering.</p>
-<p>Save your own next to them, export one or all to a single file, and import by dragging the file onto the plugin.</p></div>
+<section class="pin count"><div class="held field"><div class="pair even">
+<div><div class="bigdial" aria-hidden="true"><i></i></div><h2><b>${total}</b> presets to start from</h2>
+<p>The mixing plugins sort theirs by what is on the track: vocals, talk and comedy, drums, guitars, bass, synths, jams, buses and mastering. Save your own next to them, and drag a file onto a plugin to import more.</p></div>
 <ul class="bars">${[...plugins].sort((a, b) => b.presets - a.presets).map((p) => `<li><span>${p.name}</span><b>${p.presets}</b><i style="width:${(p.presets / most * 100).toFixed(1)}%;--accent:${p.accent}"></i></li>`).join('')}</ul>
-</div>
-</section>
+</div></div></section>
+
+<section class="pin apart"><div class="held">
+<div class="says"><h2>Open source, so look inside</h2>
+<p>Every plugin is under the GPL, version 3. The code, the tests and the build scripts are all public. If you pass on a changed version, you share its source too.</p>
+<ol class="parts"><li>The panel</li><li>The grid</li><li>The sound, live</li><li>The bands you drag</li><li>The knobs and buttons</li></ol>
+<p><a class="btn" href="${site.github}">See the code</a></p></div>
+<div class="rig" aria-hidden="true"></div>
+</div></section>
 
 <section class="band field">
 <div class="pair even">
-<div><h2>What open source means here</h2>
-<p>Every plugin is under the GPL, version 3. The code, the tests and the build scripts are all public. If you pass on a changed version, you share its source too.</p></div>
 <div><h2>What to expect today</h2>
 <p>${status}</p>
 <p><a href="get.html">Formats, build steps and what has been tested</a></p></div>
+<div><h2>About the demos</h2><p>${demoNote}</p></div>
 </div>
 </section>`;
 

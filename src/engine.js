@@ -18,8 +18,11 @@ const FMT = { db: (v) => `${signed(v)} dB`, hz: (f) => (f < 1000 ? `${Math.round
 
 const saved = () => { try { return clamp(Math.round(+sessionStorage.getItem('song')) || 0, 0, SONGS.length - 1); } catch { return 0; } };
 const st = D.defaults(); // everything the visitor can change
-const E = globalThis.CORE = { D, N, xf, fx, still, FMT, signed, st, clamp, db, T: 0, playing: false, state: 'stopped', song: SONGS[saved()], songI: saved(), chain: null, stems: null, spec: new Float32Array(N), bin: BIN, ring: new Float32Array(FN), rp: 0, beat: 0, dirty: true, touched: false, before: [], draws: [], onsong: [], subs: [], held: new Map(), bypass: false };
+const E = globalThis.CORE = { D, N, xf, fx, still, FMT, signed, st, clamp, db, T: 0, playing: false, state: 'stopped', song: SONGS[saved()], songI: saved(), chain: null, stems: null, spec: new Float32Array(N), bin: BIN, ring: new Float32Array(FN), rp: 0, beat: 0, dirty: true, touched: false, before: [], draws: [], onsong: [], states: [], scene: null, subs: [], held: new Map(), bypass: false };
 E.touch = () => { E.dirty = true; if (!E.touched) { E.touched = true; document.documentElement.classList.add('touched'); } };
+// What is on the screen. The clock only runs while something that moves with it is.
+const seen = new Set(), eye = new IntersectionObserver((list) => { for (const e of list) seen[e.isIntersecting ? 'add' : 'delete'](e.target); E.away = !seen.size; });
+E.watch = (el) => eye.observe(el); E.sees = (el) => seen.has(el);
 E.changed = () => { E.dirty = true; };
 
 // ---- songs ----
@@ -40,7 +43,7 @@ E.picker = (box) => {
 // Four states: stopped, loading, playing, stopping (the music fades out for a second). player.js shows them.
 const LEVEL = 0.85, FADE = 1.1;
 let ctx, gain, node, sync, sent = 0, want = false, ending = 0;
-const tell = () => { E.state = ending ? 'stopping' : want && (!E.playing || document.documentElement.classList.contains('baking')) ? 'loading' : E.playing ? 'playing' : 'stopped'; document.documentElement.dataset.sound = E.state; E.onstate?.(E.state); };
+const tell = () => { E.state = ending ? 'stopping' : want && (!E.playing || document.documentElement.classList.contains('baking')) ? 'loading' : E.playing ? 'playing' : 'stopped'; document.documentElement.dataset.sound = E.state; for (const f of E.states) f(E.state); };
 E.toggle = () => E.sound(!want);
 E.stop = (at = FADE) => {
   want = false; if (!E.playing || ending) return tell(); const t = ctx.currentTime; gain.gain.cancelScheduledValues(t); gain.gain.setValueAtTime(gain.gain.value, t); gain.gain.setTargetAtTime(0, t, at / 4.5);

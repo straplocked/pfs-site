@@ -17,10 +17,10 @@ const lead = (k) => {
   for (const b of tabs?.children || []) { const on = b.dataset.k === k; b.setAttribute('aria-current', on); if (on && tabs.scrollWidth > tabs.clientWidth) tabs.scrollTo({ left: b.offsetLeft - tabs.offsetLeft - tabs.clientWidth / 2 + b.offsetWidth / 2, behavior: 'smooth' }); }
 };
 const reset = () => { for (const k of IDS) { E.zero(k); used[k] = false; } since = E.T; E.real[cur].start?.(); E.touch(); };
-E.pianoOn = () => cur === 'synth' && !E.away;
+E.pianoOn = () => cur === 'synth' && E.sees(stage);
 const near = (a, b) => a + (b - a) * 0.07;
 E.before.push((t) => {
-  if (!cur) return;
+  if (!cur || E.scene) return; // a scroll scene has the controls
   if (!used[cur] && !still) E.real[cur].demo(max(0, t - since)); // until somebody takes over, the plugin plays with itself
   st.vox = near(st.vox, cur === 'tune' ? 1 : E.song.voice); st.synth = near(st.synth, cur === 'synth' ? 1 : 0); st.mix[3] = near(st.mix[3], cur === 'tune' ? 0.25 : cur === 'synth' ? 0.35 : 1);
   for (let i = 0; i < 3; i++) st.mix[i] = near(st.mix[i], cur === 'tune' || cur === 'synth' ? 0.72 : 1);
@@ -51,19 +51,19 @@ $('.reset').addEventListener('click', reset);
 if (n > 1) {
   $('.prev').addEventListener('click', () => step(-1)); $('.next').addEventListener('click', () => step(1));
   for (const t of ['pointerdown', 'keydown', 'wheel']) hero.addEventListener(t, () => { idle = false; }, { capture: true, passive: true });
-  addEventListener('keydown', (e) => { if (E.away || e.metaKey || e.ctrlKey || e.altKey || /slider|radio/.test(e.target.getAttribute?.('role') || '')) return; const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { idle = false; step(d); } });
+  addEventListener('keydown', (e) => { if (!E.sees(stage) || e.metaKey || e.ctrlKey || e.altKey || /slider|radio/.test(e.target.getAttribute?.('role') || '')) return; const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { idle = false; step(d); } });
   let drag = false, x0 = 0, g0 = 0, v = 0, last = 0, wheel = 0;
   stage.addEventListener('pointerdown', (e) => { if (e.button) return; drag = true; moved = false; x0 = last = e.clientX; g0 = turn; v = 0; });
   addEventListener('pointermove', (e) => { if (!drag) return; const d = e.clientX - x0; if (abs(d) > 8) moved = true; if (moved) { v = e.clientX - last; last = e.clientX; goal = turn = g0 - d / min(620, innerWidth * 0.7); } });
   for (const t of ['pointerup', 'pointercancel']) addEventListener(t, () => { if (drag && moved) goal = Math.round(turn - clamp(v / 40, -0.6, 0.6)); drag = false; setTimeout(() => { moved = false; }, 0); });
   stage.addEventListener('wheel', (e) => { if (abs(e.deltaX) <= abs(e.deltaY)) return; e.preventDefault(); if (abs(e.deltaX) < 12 || performance.now() < wheel) return; wheel = performance.now() + 420; step(sign(e.deltaX)); }, { passive: false });
-  E.before.push((t, dt) => { if (idle && !still && t > next) { next = t + 7; step(1); } if (!drag) turn += (goal - turn) * (still ? 1 : min(1, dt * 6.5)); });
+  E.before.push((t, dt) => { if (idle && !still && !E.scene && t > next) { next = t + 7; step(1); } if (!drag) turn += (goal - turn) * (still ? 1 : min(1, dt * 6.5)); });
 }
 E.before.push(() => lead(IDS[mod(Math.round(turn))]));
 
 // ---- where each window stands: the side ones curve in around the visitor ----
 E.draws.push((t, dt) => {
-  tick++; const W = stage.clientWidth, H = stage.clientHeight, small = innerWidth <= 760, asp = (i) => { const S = cards[mod(i)].S; return S.w / S.h; }, fit = (a) => min(H, W * (n === 1 ? (small ? 0.94 : 0.86) : small ? 0.8 : 0.62) / a, 860);
+  if (!E.sees(stage)) return; tick++; const W = stage.clientWidth, H = stage.clientHeight, small = innerWidth <= 760, asp = (i) => { const S = cards[mod(i)].S; return S.w / S.h; }, fit = (a) => min(H, W * (n === 1 ? (small ? 0.94 : 0.86) : small ? 0.8 : 0.62) / a, 860);
   const l = Math.floor(turn), fr = turn - l, a0 = asp(l) * (1 - fr) + asp(l + 1) * fr, front = fit(a0) * a0;
   cards.forEach((c, i) => {
     const d = n > 1 ? wrap(i - turn) : 0, a = abs(d), s = sign(d), q = min(a, 1), o = max(0, a - 1), k = asp(i), h = fit(k), w = h * k, css = c.el.style, seen = clamp((3 - a) * 2.5, 0, 1); c.S.tick(dt);
@@ -76,7 +76,7 @@ E.draws.push((t, dt) => {
   });
 });
 // Nothing is drawn while the stage is off the screen. The music plays on; the player in the menu bar stops it.
-new IntersectionObserver(([e]) => { E.away = !e.isIntersecting; root.classList.toggle('away', E.away); }).observe(stage);
+E.watch(stage); E.stage = stage;
 for (const f of ['Space Grotesk', 'JetBrains Mono']) document.fonts?.load(`500 16px "${f}"`); // the plugin windows draw their text with these
 E.start(E.songI);
 }
