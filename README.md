@@ -24,7 +24,7 @@ python3 -m http.server -d dist 8000     # look at it on http://localhost:8000
 | The four songs, and the effects and synth behind the windows | `src/sound.js` |
 | Sound on and off, the clock, the big knobs on phones | `src/engine.js` |
 | The player in the menu bar: speaker icon, song list, play and stop | `src/player.js` |
-| The pinned scenes that follow the scroll, on the home page | `src/scenes.js` |
+| The pinned scenes that follow the scroll, on the home page and the plugin pages (the steps are in `plugins.mjs`: `ride`, `tour`) | `src/scenes.js` |
 | Layout and lettering | `src/style.css` |
 | The black rack look: colors, metal, screws | `src/look.css` |
 | Pictures and clips | `src/media`, taken from the `docs` folders of the plugin repos |

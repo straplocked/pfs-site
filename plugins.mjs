@@ -13,6 +13,11 @@ export default [
     intro: 'Click the curve to make a band and drag it where you want it. Any band can react to the music, and a spectral band turns down only the frequencies that stick out.',
     card: { v: 'eq-drag', w: 800, h: 480, alt: 'Dragging a band in Advanced EQ while the spectrum moves behind the curve' },
     hero: { i: 'eq.png', w: 1100, h: 660, alt: 'Advanced EQ with a high-pass, a bell at 2.5 kHz and a high shelf over a live spectrum' },
+    ride: [
+      { turn: 'open', h: 'Open it up', p: 'Scroll to lift the lid. The top end comes back in.' },
+      { turn: 'scoop', h: 'Go find the mud', p: 'One band hunts downward and settles where it hurts.' },
+      { turn: 'lift', h: 'Push what matters', p: 'A little weight below, a little presence on top.' },
+    ],
     sections: [
       { h: 'Every EQ in the song, side by side', p: 'All EQs shows the curve, spectrum and clashes of each track that has an Advanced EQ on it. Move, add, bypass or remove bands on any of them without opening another plugin window. The tracks need to run in the same host process.', m: { v: 'eq-all', w: 800, h: 480, alt: 'Moving a band of the vocal EQ from the window of the guitar EQ' } },
       { h: 'Find what hides what', p: 'Clashes shows where another track covers this one, marked right on the graph. Advanced EQ and Advanced MB both read the spectrum of the other tracks that carry one of these plugins.', m: { i: 'eq-clashes.png', w: 1100, h: 660, alt: 'Advanced EQ with the frequency clashes between two tracks marked' } },
@@ -37,6 +42,11 @@ export default [
     intro: 'Pick a style, set the threshold, and watch the curve, the spectrum and the gain reduction in one place. Hear GR lets you listen to exactly what is being compressed.',
     card: { i: 'comp.png', w: 960, h: 620, alt: 'Advanced Compressor with its curve, spectrum, gain reduction and main knobs' },
     hero: { i: 'comp.png', w: 960, h: 620, alt: 'Advanced Compressor with its curve, spectrum, gain reduction and main knobs' },
+    ride: [
+      { turn: 'threshold', h: 'Pull the threshold down', p: 'The further you scroll, the more of the song gets caught.' },
+      { turn: 'ratio', h: 'Then lean on it', p: 'From a gentle 2:1 to a hard 12:1.' },
+      { turn: 'blend', h: 'Blend the dry sound back in', p: 'Squashed and untouched at the same time, on one knob.' },
+    ],
     sections: [
       { h: 'Decide what the compressor hears', p: 'The sidechain has its own six-band EQ with 11 shapes, on stereo, left, right, mid or side. It changes what sets off the compression and leaves the sound itself alone. Press Listen to check it.', m: { v: 'comp-sidechain', w: 800, h: 516, alt: 'Dragging bands in the sidechain EQ' } },
       { h: 'Pump in time with the song', p: 'Host Sync triggers the compressor from the tempo, with square, triangle, sine and sawtooth shapes and free speed and length. MIDI notes and an external sidechain work as triggers too.', m: { v: 'comp-sync', w: 800, h: 516, alt: 'Tempo-synced gain reduction in the compressor' } },
@@ -60,6 +70,10 @@ export default [
     intro: 'Eight limiter styles, a scrolling display of what was caught, and loudness meters that tell you how far you are from the target.',
     card: { i: 'limiter.png', w: 1056, h: 726, alt: 'Advanced Limiter with scrolling waveform, gain reduction and loudness meter' },
     hero: { i: 'limiter.png', w: 1056, h: 726, alt: 'Advanced Limiter with scrolling waveform, gain reduction and loudness meter' },
+    ride: [
+      { turn: 'limit', h: 'Push into it', p: 'Scroll for gain. The dips show every peak it catches.' },
+      { turn: 'ceiling', h: 'Bring the ceiling down', p: 'The loudest moment follows wherever you put it.' },
+    ],
     sections: [
       { h: 'Hit a loudness target', p: 'Choose -23, -24, -16, -14 or -9 LUFS, or type your own. The limiter measures the song and shows the gain change that gets you there.', m: { v: 'limiter-target', w: 800, h: 550, alt: 'Choosing a loudness target in the limiter' } },
       { h: 'See every peak it catches', p: 'Input, output and gain reduction scroll past together, with the deepest dips labeled. The Infinite mode keeps the whole pass on screen.', m: { v: 'limiter-scroll', w: 800, h: 550, alt: 'The scrolling limiter display with labeled gain reduction' } },
@@ -82,6 +96,10 @@ export default [
     intro: 'Put a band only where you need one and leave the rest of the sound alone. The graph shows how far each band may go, what it is doing now, and the sum of them all.',
     card: { i: 'mb.png', w: 1100, h: 660, alt: 'Advanced MB with three bands, their gain curves and the band panel' },
     hero: { i: 'mb.png', w: 1100, h: 660, alt: 'Advanced MB with three bands, their gain curves and the band panel' },
+    ride: [
+      { turn: 'low', h: 'Hold the low end', p: 'Only the bass band moves. The rest of the song stays put.' },
+      { turn: 'top', h: 'Then calm the top', p: 'The same trick, at the other end of the graph.' },
+    ],
     sections: [
       { h: 'Click for a band, drag its edges', p: 'Bands can stand alone or share an edge with a neighbor. Everything can be typed as well, including note names.', m: { v: 'mb-add', w: 760, h: 456, alt: 'Adding a band and moving its edge' } },
       { h: 'Split them, or pull them apart', p: 'The buttons on a shared edge put a new band there, separate the two bands, or change the slope of that edge from 6 to 48 dB per octave.', m: { v: 'mb-split', w: 760, h: 456, alt: 'Splitting and separating bands with the buttons on the edge' } },
@@ -104,6 +122,11 @@ export default [
     intro: 'Three oscillators, a sub and noise go into the filter of your choice. Each voice drifts a little, the way hardware does.',
     card: { i: 'synth.png', w: 1402, h: 799, alt: 'AnalogSynth with three oscillators, filter, mixer, scope, envelopes and keyboard' },
     hero: { i: 'synth.png', w: 1402, h: 799, alt: 'AnalogSynth with three oscillators, filter, mixer, scope, envelopes and keyboard' },
+    ride: [
+      { turn: 'cutoff', h: 'Open the filter', p: 'You are sweeping the cutoff right now.' },
+      { turn: 'res', h: 'Make it sing', p: 'Resonance up, and the filter gets a voice of its own.' },
+      { turn: 'grit', h: 'Dirty it up', p: 'More drive, and the oscillators drift apart.' },
+    ],
     sections: [],
     groups: [
       { h: 'Five filters', p: 'Two ladders, a state-variable filter, an acid filter and a gritty vintage model, each at 12 or 24 dB per octave with drive and key follow.' },
@@ -128,6 +151,10 @@ export default [
     intro: 'InKey captures a take from your DAW and turns it into notes on a piano roll. Move them, stretch them, or snap them all to a scale.',
     card: { i: 'inkey.webp', w: 1400, h: 925, alt: 'InKey showing a sung line as colored notes on a piano roll' },
     hero: { i: 'inkey.webp', w: 1400, h: 925, alt: 'InKey showing a sung line as colored notes on a piano roll' },
+    ride: [
+      { turn: 'tune', h: 'Pull it into tune', p: 'Scroll, and every note moves onto its line.' },
+      { turn: 'move', h: 'Or change the tune', p: 'Notes are just blocks. Put the last three somewhere else.' },
+    ],
     sections: [],
     groups: [
       { h: 'Keep the voice natural', p: 'Pitch moves separately from the formants, so a shifted note still sounds like the same singer.' },
@@ -149,8 +176,14 @@ export default [
     id: 'advanced-reverb', name: 'Advanced Reverb', kind: 'Reverb', accent: '#b07cff', presets: 63,
     line: 'Twelve reverbs in one, from a small room to a choir that sings your tail.',
     intro: 'Pick a type and see its tail as a landscape, each ridge a moment further back. Freeze it and play over it, or turn it backwards.',
-    card: { i: 'reverb.webp', w: 1200, h: 792, alt: 'Advanced Reverb with the shimmer and its tail drawn as a landscape' },
-    hero: { i: 'reverb.webp', w: 1200, h: 792, alt: 'Advanced Reverb with the shimmer and its tail drawn as a landscape' },
+    card: { i: 'reverb.webp', w: 2000, h: 1320, alt: 'Advanced Reverb with the shimmer and its tail drawn as a landscape' },
+    hero: { i: 'reverb.webp', w: 2000, h: 1320, alt: 'Advanced Reverb with the shimmer and its tail drawn as a landscape' },
+    tour: [ // center and zoom on the picture above, then the words
+      { at: [0.46, 0.1, 1.3], h: 'Twelve spaces in one row', p: 'From Room to Swell. Each type brings its own controls.' },
+      { at: [0.3, 0.37, 1.65], h: 'Watch the tail', p: 'Every sound leaves a landscape behind, and you see how it fades.' },
+      { at: [0.8, 0.37, 2.2], h: 'Lows and highs fade on their own', p: 'Drag the dots to set how fast each of them dies away.' },
+      { at: [0.84, 0.7, 2.4], h: 'Or do not let it end', p: 'Freeze the tail, let it ring forever, or turn it around.' },
+    ],
     sections: [
       { h: 'Change the space, keep the tail', p: 'Room, Chamber, Hall, Plate, Spring, Shimmer, Bloom, Cloud, Choir, Tape, Nonlinear and Swell. When you switch, the old tail rings out under the new one.', m: { v: 'reverb-types', w: 800, h: 528, alt: 'Switching between reverb types while the old tail rings out' } },
       { h: 'Drag the decay', p: 'From 0.1 to 60 seconds, with a separate decay for the lows and the highs.', m: { v: 'reverb-decay', w: 800, h: 528, alt: 'Dragging the dots of the decay display' } },
@@ -169,8 +202,13 @@ export default [
     id: 'advanced-delay', name: 'Advanced Delay', kind: 'Delay', accent: '#ff6ab0', presets: 50,
     line: 'Ping pong, tape and reverse echoes, and a freeze that turns tails into new parts.',
     intro: 'The top shows every echo in time, left and right. Below it are the last seconds of echoes, ready to hold, flip and drag onto a track.',
-    card: { i: 'delay.webp', w: 960, h: 640, alt: 'Advanced Delay with its echoes in time and the recent tail below' },
-    hero: { i: 'delay.webp', w: 960, h: 640, alt: 'Advanced Delay with its echoes in time and the recent tail below' },
+    card: { i: 'delay.webp', w: 1920, h: 1280, alt: 'Advanced Delay with its echoes in time and the recent tail below' },
+    hero: { i: 'delay.webp', w: 1920, h: 1280, alt: 'Advanced Delay with its echoes in time and the recent tail below' },
+    tour: [ // center and zoom on the picture above, then the words
+      { at: [0.44, 0.2, 1.6], h: 'Left, right, left', p: 'Every echo is a bar, on the side where you hear it.' },
+      { at: [0.44, 0.48, 1.6], h: 'The last echoes are still here', p: 'Freeze them, reverse them, or drag them onto a track as audio.' },
+      { at: [0.56, 0.86, 1.6], h: 'Then shape them', p: 'Timing, feedback, pitch and routing sit right below.' },
+    ],
     sections: [
       { h: 'Freeze a tail and flip it', p: 'Freeze holds the last echoes for as long as you like. Play them in reverse, at half speed, or back and forth, then drag the result out as an audio file.', m: { v: 'delay-freeze', w: 800, h: 534, alt: 'Freezing a tail, reversing it and picking another piece' } },
       { h: 'See the echoes before you hear them', p: 'Set times in notes or milliseconds, up to 5 seconds, with separate left and right and a tap tempo.', m: { v: 'delay-echo', w: 800, h: 534, alt: 'Dragging the delay time and the feedback' } },
@@ -191,6 +229,12 @@ export default [
     intro: 'One big Drive knob when that is all you want. Split the sound and connect modulation when it is not. The display shows the curve and the harmonics of the style you picked.',
     card: { i: 'saturator.webp', w: 1120, h: 700, alt: 'Advanced Saturator with three bands, a tube style and its modulation' },
     hero: { i: 'saturator.webp', w: 1120, h: 700, alt: 'Advanced Saturator with three bands, a tube style and its modulation' },
+    tour: [ // center and zoom on the picture above, then the words
+      { at: [0.37, 0.23, 1.6], h: 'Split the sound', p: 'Up to six bands, each with a style of its own.' },
+      { at: [0.2, 0.54, 2.3], h: '28 styles, one big Drive', p: 'And a SLAM button for another 20 dB.' },
+      { at: [0.87, 0.24, 2.5], h: 'See what it adds', p: 'The curve and the harmonics, even and odd.' },
+      { at: [0.3, 0.84, 1.8], h: 'Make it move', p: 'Drag an LFO, a follower or an envelope onto any knob.' },
+    ],
     sections: [
       { h: 'Split it, then move it', p: 'Drive each part of the sound on its own. Drag an LFO, a follower, an envelope, the XY pad or MIDI onto a knob, a band or a crossover.', m: { v: 'saturator-bands', w: 800, h: 500, alt: 'Splitting bands and connecting modulation' } },
     ],
@@ -208,8 +252,13 @@ export default [
     id: 'advanced-gate', name: 'Advanced Gate', kind: 'Gate and expander', accent: '#3ab8ff', presets: 45,
     line: 'Keeps bleed and noise out of a track, shapes drums, or ducks one track under another.',
     intro: 'You see what goes in, what comes out, and the two lines where the gate opens and closes. Drag them.',
-    card: { i: 'gate.webp', w: 960, h: 620, alt: 'Advanced Gate on a snare microphone, with the bleed shown dark' },
-    hero: { i: 'gate.webp', w: 960, h: 620, alt: 'Advanced Gate on a snare microphone, with the bleed shown dark' },
+    card: { i: 'gate.webp', w: 1920, h: 1240, alt: 'Advanced Gate on a snare microphone, with the bleed shown dark' },
+    hero: { i: 'gate.webp', w: 1920, h: 1240, alt: 'Advanced Gate on a snare microphone, with the bleed shown dark' },
+    tour: [ // center and zoom on the picture above, then the words
+      { at: [0.56, 0.3, 1.9], h: 'One line to open, one to close', p: 'So the gate does not flutter while a note dies away.' },
+      { at: [0.74, 0.42, 1.7], h: 'Only the hits get through', p: 'The bright part is what you hear. The dark part stays out.' },
+      { at: [0.5, 0.86, 1.5], h: 'Snappy or gentle', p: 'Attack, hold and release, with lookahead so it opens in time.' },
+    ],
     sections: [
       { h: 'Put the line where the bleed ends', p: 'The dark part is what the microphone picks up, the bright part is what gets through. Auto threshold follows how loud the track is, so a preset fits quiet and loud takes.', m: { v: 'gate-drag', w: 800, h: 518, alt: 'Dragging the threshold on the level display' } },
       { h: 'Chop in time with the song', p: 'Trigger the gate from the track, a sidechain, MIDI notes or pulses in the song tempo.', m: { v: 'gate-sync', w: 800, h: 518, alt: 'The gate opening in the tempo of the song' } },
@@ -230,6 +279,11 @@ export default [
     intro: 'Teal is what gets taken away, green is what comes out. The default settings suit most voices.',
     card: { i: 'deesser.webp', w: 1056, h: 680, alt: 'Advanced De-Esser showing what it takes out of a voice' },
     hero: { i: 'deesser.webp', w: 1056, h: 680, alt: 'Advanced De-Esser showing what it takes out of a voice' },
+    tour: [ // center and zoom on the picture above, then the words
+      { at: [0.5, 0.2, 1.6], h: 'Every S, caught', p: 'Each dip is one S on its way down, with the amount written on it.' },
+      { at: [0.45, 0.79, 2], h: 'Only the harsh part', p: 'Two lines mark the range where it listens and works.' },
+      { at: [0.13, 0.79, 2.2], h: 'Tell it what is singing', p: 'Single Vocal for one voice, Allround for everything else.' },
+    ],
     sections: [
       { h: 'It listens for the S, not the volume', p: 'Single Vocal recognizes an S by its balance of highs and body, so quiet and loud ones are treated alike. Allround works on cymbals, guitars, synths and whole mixes.', m: { v: 'deesser-voice', w: 720, h: 464, alt: 'De-essing a voice' } },
     ],

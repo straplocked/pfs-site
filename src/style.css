@@ -122,6 +122,7 @@ footer li a{text-decoration:none}footer li a:hover{text-decoration:underline}
 .hero h1,.hero h2,.plain h1{font-family:var(--lettering);font-weight:var(--weight,600);letter-spacing:-.01em;line-height:1.1}
 .bar{position:relative;z-index:200;display:flex;align-items:center;gap:16px;padding:0 max(5vw,16px,calc((100vw - 1240px)/2))}
 .bar h1{font-size:clamp(1.3rem,2vw,1.9rem);max-width:none}.bar>div:first-child{flex:1}.single .bar h1{font-size:clamp(1.5rem,2.6vw,2.3rem);max-width:none}.bar h1+p{margin-top:4px;color:var(--soft)}
+.hero:not(.single) .bar h1{flex:1;text-align:center}
 .stage{position:relative;flex:1;min-height:0;margin:16px 0 18px;perspective:1700px;perspective-origin:50% 46%;touch-action:pan-y;cursor:grab}.stage:active{cursor:grabbing}.single .stage{cursor:default}
 .card{position:absolute;left:50%;top:50%;transform-style:preserve-3d;will-change:transform}.card .win{border-radius:9px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.24),0 26px 70px rgba(0,0,0,.68)}
 .card::after{content:"";position:absolute;inset:0;border-radius:9px;background:var(--stage);opacity:var(--shade,0);pointer-events:none}.card:not(.front) .hit{pointer-events:none}.card:not(.front){cursor:pointer}
@@ -168,10 +169,16 @@ footer li a{text-decoration:none}footer li a:hover{text-decoration:underline}
 /* ---------- the pinned scenes: src/scenes.js ---------- */
 .pin{position:relative}.pin .held{position:relative}
 .pins .pin .held{position:sticky;top:var(--head);height:calc(100svh - var(--head) );overflow:clip}
-.ride{display:none;background:var(--stage)}.pins .ride{display:block;height:520vh}
-.ride .held,.apart .held{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(20px,3vw,48px);align-items:center;padding:0 max(2vw,16px) 0 max(5vw,16px,calc((100vw - 1240px)/2))}
-.ride h2,.apart h2,.count h2,.line h2{font-size:clamp(1.7rem,2.9vw,2.9rem)}
-.ride .says{display:grid}.ride .say{grid-area:1/1;opacity:0;transform:translateY(34px);transition:opacity .3s,transform .45s cubic-bezier(.2,.8,.2,1);visibility:hidden}.ride .say.on{opacity:1;transform:none;visibility:visible}
+.ride{display:none;background:var(--stage)}.pins .ride{display:block;height:calc(var(--n)*140vh + 100vh)}
+.ride .held,.tour .held,.apart .held{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(20px,3vw,48px);align-items:center;padding:0 max(2vw,16px) 0 max(5vw,16px,calc((100vw - 1240px)/2))}
+.ride h2,.tour h2,.apart h2,.count h2,.line h2,.swaps h2{font-size:clamp(1.7rem,2.9vw,2.9rem)}
+.pins :is(.ride,.tour) .says{display:grid}.pins .say{grid-area:1/1}.pins .say,.swaps .feature>:first-child{opacity:0;transform:translateY(34px);transition:opacity .3s,transform .45s cubic-bezier(.2,.8,.2,1),visibility .3s;visibility:hidden}.pins .say.on,.swaps .on>:first-child{opacity:1;transform:none;visibility:visible}
+.say p{margin-top:12px}.calm .say+.say{margin-top:28px}
+.tour{background:var(--stage)}.pins .tour{height:calc(var(--n)*110vh + 100vh)}.calm .tour .held{padding-block:40px}
+.view{position:relative}.pins .view{height:100%;perspective:1500px}.pins .frame{position:absolute;left:50%;top:50%;overflow:hidden}.frame{border-radius:9px;box-shadow:0 0 0 1px rgba(255,255,255,.26),0 26px 70px rgba(0,0,0,.7)}.frame img{width:100%;height:100%;border-radius:9px;transform-origin:0 0;will-change:transform}
+.feats .held{padding:clamp(40px,6vw,88px) max(5vw,16px,calc((100vw - 1240px)/2))}.pins .feats:not(.swaps) .held{position:static;height:auto}
+.feats.swaps{height:calc(var(--n)*90vh + 60vh);background:var(--stage)}.swaps .held{padding-block:0;padding-right:max(2vw,16px)}.swaps .feature,.swaps .feature:nth-child(even){position:absolute;inset:0;margin:0;padding:inherit;display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(20px,3vw,48px);align-items:center;pointer-events:none}.swaps .on>*{pointer-events:auto}
+.swaps .feature:nth-child(even)>:first-child{order:0}.swaps .feature>:last-child{position:absolute;left:67.5%;top:50%;width:min(57vw,116vh);height:auto;will-change:transform;box-shadow:0 26px 70px rgba(0,0,0,.7)}.swaps .feature>:last-child::after{content:"";position:absolute;inset:0;border-radius:4px;background:var(--stage);opacity:var(--shade,0);pointer-events:none}
 .ride output{display:block;margin-top:24px;padding:16px 20px;border-radius:4px;background:var(--glassy);border:1px solid var(--grid-strong);box-shadow:var(--recess);color:var(--digits);font:600 clamp(1.05rem,1.6vw,1.45rem)/1.2 "JetBrains Mono",monospace;white-space:nowrap;text-shadow:0 0 9px color-mix(in srgb,var(--digits) 45%,transparent)}
 .hear{justify-self:start;margin-top:22px}
 .deckwin,.rig{position:relative;height:100%;perspective:1500px;perspective-origin:50% 45%}.deckwin .win,.rig .win{position:absolute;left:50%;top:50%}
@@ -192,7 +199,7 @@ footer li a{text-decoration:none}footer li a:hover{text-decoration:underline}
 .bigdial::after{content:"";position:absolute;inset:20%;border-radius:50%;background:radial-gradient(circle at 50% 0,#403d3a,#1c1a19 75%);box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}
 .bigdial i{position:absolute;inset:11%;z-index:1;transform:rotate(calc(-135deg + var(--n)))}.bigdial i::after{content:"";position:absolute;left:50%;top:5%;width:6px;height:25%;margin-left:-3px;border-radius:3px;background:#fff}
 @media(max-width:860px){
-  .ride .held,.apart .held{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:8px;padding-top:18px}.pins .ride{height:460vh}.ride output{margin-top:14px;padding:10px 14px}.hear{margin-top:12px}
+  .ride .held,.tour .held,.apart .held{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:8px;padding-top:18px}.ride output{margin-top:14px;padding:10px 14px}.hear{margin-top:12px}
   .parts{display:flex;flex-wrap:wrap;gap:0 16px;margin:12px 0}.parts li{padding:3px 0;gap:8px;font-size:.95rem}.deckwin,.rig{perspective:900px}
   .count .held{align-content:center}.count .pair{gap:18px}.bigdial{width:110px;margin-bottom:14px}.count .bars{gap:5px;font-size:.92rem}.count .bars i{height:6px}.count .bars li{gap:1px 12px}
 }
@@ -200,7 +207,7 @@ footer li a{text-decoration:none}footer li a:hover{text-decoration:underline}
 @media(max-width:860px) and (max-height:760px){.count p{display:none}}
 
 /* a phone keeps the name and the player in reach; the links scroll away */
-@media(max-width:760px){
+@media(max-width:900px){
   :root{--head:60px}.top{display:contents}.rail{position:sticky;top:0;z-index:500;display:flex;align-items:center;justify-content:space-between;gap:10px;height:var(--head);padding:0 12px;color:var(--ink);box-shadow:var(--edge)}
   .top nav{margin:0;justify-content:center;background:var(--nav);color:var(--nav-ink,var(--fg))}.word{gap:9px;font-size:.92rem}.word svg{width:32px}.rail .open{min-height:44px;padding:4px 8px 4px 4px;gap:7px}
 }

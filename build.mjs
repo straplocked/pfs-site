@@ -57,7 +57,7 @@ ${body}
 <ul>${plugins.map((p) => `<li><a href="${p.id}.html"${here(`${p.id}.html`)}>${p.name}</a></li>`).join('')}</ul>
 <ul><li><a href="get.html">Get the plugins</a></li><li><a href="${site.github}">Source on GitHub</a></li><li><a href="${repo('pfs-site')}">Source of this site</a></li></ul>
 </footer>
-${['sound', 'engine', 'player', ...(live ? ['windows', 'hero', ...(body.includes('class="pin') ? ['scenes'] : [])] : []), 'site'].map((f) => `<script src="${f}.js"></script>`).join('\n')}
+${['sound', 'engine', 'player', ...(live ? ['windows', 'hero'] : []), ...(body.includes('class="pin') ? ['scenes'] : []), 'site'].map((f) => `<script src="${f}.js"></script>`).join('\n')}
 </body>
 </html>
 `);
@@ -91,17 +91,26 @@ ${many ? '<div class="pick"><div class="tabs"></div><button type="button" class=
 };
 const demoNote = 'The windows you can play with on this site are the plugins\' real interfaces, with the main controls working. The songs are made by code and the sound is a simplified version for the browser, not the plugins\' exact sound.';
 
+// Pinned scenes: src/scenes.js. In a ride the scroll turns the knobs of the real windows; in a tour it moves a camera over a picture.
+const json = (v) => `<script type="application/json">${JSON.stringify(v).replace(/</g, '\\u003c')}</script>`;
+const say = (s, i, more = '') => `<div class="say${i ? '' : ' on'}"><h2>${esc(s.h)}</h2><p>${esc(s.p)}</p>${more}</div>`;
+const ride = (steps) => `<section class="pin ride" style="--n:${steps.length}"><div class="held">
+<div class="says">${steps.map((s, i) => say(s, i, '<output></output>')).join('\n')}
+<button type="button" class="btn hear">Hear it</button></div>
+<div class="deckwin" aria-hidden="true"></div>
+</div>${json(steps.map(({ w, turn }) => ({ w, turn })))}</section>`;
+const tour = (p) => `<section class="pin tour" style="--n:${p.tour.length}"><div class="held">
+<div class="says">${p.tour.map((s, i) => say(s, i)).join('\n')}</div>
+<div class="view"><div class="frame">${media(p.hero, true)}</div></div>
+</div>${json(p.tour.map((s) => s.at))}</section>`;
+
 const home = `${hero(playable, `<h1>Open source plugins you can play right here</h1>`)}
 
-<section class="pin ride"><div class="held">
-<div class="says">
-<div class="say on"><h2>Your scroll is the automation</h2><p>Keep going. You are opening up the EQ right now.</p><output></output></div>
-<div class="say"><h2>Now the compressor grabs on</h2><p>Every bit you scroll pulls the threshold further down.</p><output></output></div>
-<div class="say"><h2>And the limiter makes it loud</h2><p>More gain, and the peaks stay under the ceiling.</p><output></output></div>
-<button type="button" class="btn hear">Hear it</button>
-</div>
-<div class="deckwin" aria-hidden="true"></div>
-</div></section>
+${ride([
+  { w: 'eq', turn: 'eq', h: 'Your scroll is the automation', p: 'Keep going. You are opening up the EQ right now.' },
+  { w: 'comp', turn: 'comp', h: 'Now the compressor grabs on', p: 'Every bit you scroll pulls the threshold further down.' },
+  { w: 'limit', turn: 'limit', h: 'And the limiter makes it loud', p: 'More gain, and the peaks stay under the ceiling.' },
+])}
 
 <section class="pin line" id="plugins"><div class="held">
 <div class="band head"><h2>All ${plugins.length} plugins</h2><p>For mixing, tuning and playing.</p><div class="run" aria-hidden="true"><i></i></div></div>
@@ -135,9 +144,11 @@ ${plugins.map(card).join('\n')}
 
 const pluginBody = (p) => `${p.window
   ? hero([p], `<div><h1>${p.name}</h1><p>${esc(p.line)}</p></div>`)
-  : `<section class="band plain"><h1>${p.name}</h1><p class="lead">${esc(p.line)}</p><div class="window">${media(p.hero, true)}</div></section>`}
+  : `<section class="band plain"><h1>${p.name}</h1><p class="lead">${esc(p.line)}</p></section>
+${tour(p)}`}
 <section class="band"><div class="under"><p class="lead">${esc(p.intro)}</p><p><a class="btn" href="${repo(p.id)}">Source code</a></p></div></section>
-${p.sections.length ? `<section class="band">${p.sections.map((s) => `<div class="pair feature"><div><h2>${esc(s.h)}</h2><p>${esc(s.p)}</p></div>${media(s.m)}</div>`).join('\n')}</section>` : ''}
+${p.ride ? ride(p.ride.map((s) => ({ ...s, w: p.window }))) : ''}
+${p.sections.length ? `<section class="pin feats"><div class="held">${p.sections.map((s) => `<div class="pair feature"><div><h2>${esc(s.h)}</h2><p>${esc(s.p)}</p></div>${media(s.m)}</div>`).join('\n')}</div></section>` : ''}
 ${p.groups ? `<section class="band"><div class="quad">${p.groups.map((g) => `<div><h2>${esc(g.h)}</h2><p>${esc(g.p)}</p></div>`).join('')}</div></section>` : ''}
 <section class="band field"><div class="pair even">
 <div><h2>Also in there</h2><ul class="ticks">${p.list.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>${p.guide ? `<p><a href="${p.guide}">Read the user guide</a></p>` : ''}</div>
