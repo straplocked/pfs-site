@@ -7,7 +7,6 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 const repo = (id) => `${site.github}/${id}`;
 // A wave that starts round and ends square.
 const mark = '<svg viewBox="0 0 56 32" width="44" height="25" aria-hidden="true"><path d="M3 16C6 2 14 2 17 16s11 14 14 0V5h11v22h11V16" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/></svg>';
-const themeColor = { rack: '#c3c6c9', console: '#566673', valve: '#8d1f1c', synth: '#121110' }[site.look];
 
 const media = (m, eager) => m.v
   ? `<div class="clip"><video src="media/${m.v}.mp4" poster="media/${m.v}.jpg" width="${m.w}" height="${m.h}" muted loop playsinline preload="none" aria-label="${esc(m.alt)}"></video><button type="button">Play</button></div>`
@@ -25,7 +24,7 @@ function page({ file, title, description, search, image, accent, body }) {
 <meta property="og:image" content="${site.url}/media/${image}">
 <meta name="twitter:card" content="summary_large_image">` : '';
   writeFileSync(`dist/${file}`, `<!DOCTYPE html>
-<html lang="en" data-look="${site.look}">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <title>${esc(full)}</title>
@@ -36,11 +35,11 @@ ${process.env.PREVIEW ? `<meta name="claude:search" content="${esc(search || des
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:type" content="website">
 ${og}
-<meta name="theme-color" content="${themeColor}">
+<meta name="theme-color" content="#191a1c">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/barlow-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="looks/${site.look}.css" id="look">
+<link rel="stylesheet" href="look.css">
 </head>
 <body class="${live ? 'live' : ''}"${accent ? ` style="--accent:${accent}"` : ''}>
 <a class="skip" href="#main">Skip to content</a>

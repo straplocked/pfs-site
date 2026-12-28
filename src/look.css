@@ -1,0 +1,18 @@
+/* The look: black brushed metal faceplates with light engraved lettering and screws, like a rack of studio gear. */
+:root{
+  --bg:#0c0d0e;--stage:#08090a;--panel:linear-gradient(180deg,#17181a,#101113);--surface:#060707;--grid:#2b2d30;--grid-strong:#46494d;--fg:#f1f2f3;--fg-dim:#a9adb1;--soft:#d3d6d8;--accent:#3df07c;
+  --metal:url(brushed.webp) 0 0/800px 240px,linear-gradient(180deg,#2a2c2e,#191a1c 55%,#111213);--ink:#f3f4f5;--edge:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -1px 0 #000,0 1px 0 rgba(255,255,255,.1),0 10px 26px rgba(0,0,0,.7);
+  --press:rgba(255,255,255,.1);--lamp:#ff3b24;--nav:#17181a;--wordmark:400 1.12rem/1 Michroma,sans-serif;--lettering:Barlow,sans-serif;
+  --key:linear-gradient(180deg,#2c2e31,#111214);--key-line:#000;--key-ink:#f1f2f3;--key-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 1px 0 rgba(255,255,255,.16),0 3px 6px rgba(0,0,0,.5);--digits:#43e0ff;--glassy:#04121a;
+}
+.top,.rail{background:var(--metal)}
+.top,.rail,.face,footer.band{background-blend-mode:overlay,normal}
+.top .word,.top nav,.face h3{text-shadow:0 -1px 0 #000,0 1px 0 rgba(255,255,255,.12)}
+.word span,.top nav a{-webkit-text-stroke:.35px}
+.top::before,.top::after{content:"";position:absolute;top:50%;width:18px;height:18px;margin-top:-9px;background:url(screw.svg)}.top::before{left:14px}.top::after{right:14px;transform:rotate(70deg)}
+.unit{border:0;border-radius:3px;box-shadow:0 0 0 1px #000,0 0 0 2px rgba(255,255,255,.09),0 12px 26px rgba(0,0,0,.6)}
+.face{position:relative;border-top:1px solid #000;padding:20px 44px 24px;background:var(--metal);color:var(--ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.26)}
+.face::before,.face::after{content:"";position:absolute;top:24px;width:18px;height:18px;background:url(screw.svg)}.face::before{left:14px}.face::after{right:14px;transform:rotate(55deg)}
+.unit h3{font-size:1.4rem}.face a:hover{color:inherit}.unit:hover .face{filter:brightness(1.25)}.unit .shot{border-bottom:4px solid var(--accent)}
+footer.band{background:var(--metal);color:var(--ink);border-top:1px solid #000;box-shadow:inset 0 1px 0 rgba(255,255,255,.26)}footer p{color:var(--soft)}footer a:hover{color:inherit}
+@media(max-width:1000px){.top::before,.top::after{display:none}}

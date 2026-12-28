@@ -15,7 +15,7 @@ python3 -m http.server -d dist 8000     # look at it on http://localhost:8000
 
 | What | Where |
 |---|---|
-| The site's name, its look, and its address once there is one | `site.config.mjs` |
+| The site's name, and its address once there is one | `site.config.mjs` |
 | Text, presets, formats and pictures for each plugin | `plugins.mjs` |
 | Home page, "Get the plugins" page, header and footer | `build.mjs` |
 | The stage at the top: the wraparound carousel, or one window on a plugin's page | `src/hero.js` |
@@ -25,8 +25,8 @@ python3 -m http.server -d dist 8000     # look at it on http://localhost:8000
 | Sound on and off, the clock, the big knobs on phones | `src/engine.js` |
 | The player in the menu bar: speaker icon, song list, play and stop | `src/player.js` |
 | The pinned scenes that follow the scroll, on the home page | `src/scenes.js` |
-| Layout, and the menu font (`--menu`) | `src/style.css` |
-| The four looks (rack, console, valve, synth): colors, faceplates, lettering | `src/looks`; `look` in `site.config.mjs` picks one |
+| Layout and lettering | `src/style.css` |
+| The black rack look: colors, metal, screws | `src/look.css` |
 | Pictures and clips | `src/media`, taken from the `docs` folders of the plugin repos |
 
 `src/sound.js` runs in three places: in a worker to make the songs, in the page to draw, and in an AudioWorklet to play. So the picture always shows what the sound does. It is written for this site and is not the plugins' own code.
