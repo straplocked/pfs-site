@@ -1,6 +1,6 @@
 // Everything the site says about each plugin. Checked against the plugin repos on 2026-12-28.
 // Media names refer to src/media; { v } is a video (.mp4 with a .jpg poster), { i } an image.
-// `window` is the playable window in src/windows.js or src/windows2.js, if there is one; `hint` says what to try in it, `bank` is its group in the browser under the carousel.
+// `window` is the playable window in src/windows.js or src/windows2.js, if there is one; `hint` says what to try in it.
 const cmake = (repo) => `git clone --recursive https://github.com/straplocked/${repo}.git
 cd ${repo}
 cmake -B build -DCMAKE_BUILD_TYPE=Release
@@ -8,7 +8,7 @@ cmake --build build --config Release`;
 
 export default [
   {
-    id: 'advanced-eq', window: 'eq', bank: 'Tone', hint: 'Pull the four dots', name: 'Advanced EQ', kind: 'Equalizer', accent: '#7aff3a', presets: 129,
+    id: 'advanced-eq', window: 'eq', hint: 'Pull the four dots', name: 'Advanced EQ', kind: 'Equalizer', accent: '#7aff3a', presets: 129,
     line: '24 bands, dynamic and spectral EQ, and the EQ of every track in one window.',
     intro: 'Click the curve to make a band and drag it where you want it. Any band can react to the music, and a spectral band turns down only the frequencies that stick out.',
     card: { v: 'eq-drag', w: 800, h: 480, alt: 'Dragging a band in Advanced EQ while the spectrum moves behind the curve' },
@@ -37,7 +37,7 @@ export default [
     formats: { VST3: 1, AU: 1, CLAP: 1, Standalone: 1 }, build: cmake('advanced-eq'),
   },
   {
-    id: 'advanced-compressor', window: 'comp', bank: 'Dynamics', hint: 'Turn the threshold down', name: 'Advanced Compressor', kind: 'Compressor', accent: '#7aff3a', presets: 76,
+    id: 'advanced-compressor', window: 'comp', hint: 'Turn the threshold down', name: 'Advanced Compressor', kind: 'Compressor', accent: '#7aff3a', presets: 76,
     line: '14 styles, a six-band sidechain EQ, and triggers from MIDI or the song tempo.',
     intro: 'Pick a style, set the threshold, and watch the curve, the spectrum and the gain reduction in one place. Hear GR lets you listen to exactly what is being compressed.',
     card: { i: 'comp.png', w: 960, h: 620, alt: 'Advanced Compressor with its curve, spectrum, gain reduction and main knobs' },
@@ -65,7 +65,7 @@ export default [
     note: 'CLAP is supported in the code but is not part of the normal build yet.',
   },
   {
-    id: 'advanced-limiter', window: 'limit', bank: 'Dynamics', hint: 'Push the gain slider up', name: 'Advanced Limiter', kind: 'Limiter', accent: '#ff6633', presets: 45,
+    id: 'advanced-limiter', window: 'limit', hint: 'Push the gain slider up', name: 'Advanced Limiter', kind: 'Limiter', accent: '#ff6633', presets: 45,
     line: 'True peak limiting with loudness targets, from mono up to 9.1.6.',
     intro: 'Eight limiter styles, a scrolling display of what was caught, and loudness meters that tell you how far you are from the target.',
     card: { i: 'limiter.png', w: 1056, h: 726, alt: 'Advanced Limiter with scrolling waveform, gain reduction and loudness meter' },
@@ -91,7 +91,7 @@ export default [
     formats: { VST3: 1, AU: 1, CLAP: 1, Standalone: 1 }, build: cmake('advanced-limiter'),
   },
   {
-    id: 'advanced-mb', window: 'mb', bank: 'Dynamics', hint: 'Drag a band’s dashed line down', name: 'Advanced MB', kind: 'Multiband dynamics', accent: '#7aff3a', presets: 58,
+    id: 'advanced-mb', window: 'mb', hint: 'Drag a band’s dashed line down', name: 'Advanced MB', kind: 'Multiband dynamics', accent: '#7aff3a', presets: 58,
     line: 'Up to six bands that compress or expand, placed anywhere on the spectrum.',
     intro: 'Put a band only where you need one and leave the rest of the sound alone. The graph shows how far each band may go, what it is doing now, and the sum of them all.',
     card: { i: 'mb.png', w: 1100, h: 660, alt: 'Advanced MB with three bands, their gain curves and the band panel' },
@@ -117,7 +117,7 @@ export default [
     formats: { VST3: 1, AU: 1, CLAP: 1, Standalone: 1 }, build: cmake('advanced-mb'),
   },
   {
-    id: 'analog-synth', window: 'synth', bank: 'Notes', hint: 'Sweep the cutoff, watch the scope', name: 'AnalogSynth', kind: 'Synthesizer', accent: '#00ff88', presets: 62,
+    id: 'analog-synth', window: 'synth', hint: 'Sweep the cutoff, watch the scope', name: 'AnalogSynth', kind: 'Synthesizer', accent: '#00ff88', presets: 62,
     line: 'A six-voice analog-style synth with five filter models and a row of effects.',
     intro: 'Three oscillators, a sub and noise go into the filter of your choice. Each voice drifts a little, the way hardware does.',
     card: { i: 'synth.png', w: 1402, h: 799, alt: 'AnalogSynth with three oscillators, filter, mixer, scope, envelopes and keyboard' },
@@ -146,7 +146,7 @@ export default [
     formats: { VST3: 1, AU: 1, CLAP: 0, Standalone: 1 }, build: cmake('analog-synth'),
   },
   {
-    id: 'in-key', window: 'tune', bank: 'Notes', hint: 'Press Quantize, then drag a note', name: 'InKey', kind: 'Vocal pitch editor', accent: '#a87bff', presets: 20,
+    id: 'in-key', window: 'tune', hint: 'Press Quantize, then drag a note', name: 'InKey', kind: 'Vocal pitch editor', accent: '#a87bff', presets: 20,
     line: 'Record a vocal, see the notes, and drag them into tune.',
     intro: 'InKey captures a take from your DAW and turns it into notes on a piano roll. Move them, stretch them, or snap them all to a scale.',
     card: { i: 'inkey.webp', w: 1400, h: 925, alt: 'InKey showing a sung line as colored notes on a piano roll' },
@@ -173,7 +173,7 @@ export default [
     formats: { VST3: 1, AU: 1, CLAP: 0, Standalone: 1 }, build: cmake('in-key'),
   },
   {
-    id: 'advanced-reverb', window: 'reverb', bank: 'Space', hint: 'Drag the dots on the decay curve', name: 'Advanced Reverb', kind: 'Reverb', accent: '#b07cff', presets: 63,
+    id: 'advanced-reverb', window: 'reverb', hint: 'Drag the dots on the decay curve', name: 'Advanced Reverb', kind: 'Reverb', accent: '#b07cff', presets: 63,
     line: 'Twelve reverbs in one, from a small room to a choir that sings your tail.',
     intro: 'Pick a type and see its tail as a landscape, each ridge a moment further back. Freeze it and play over it, or turn it backwards.',
     card: { i: 'reverb.webp', w: 2000, h: 1320, alt: 'Advanced Reverb with the shimmer and its tail drawn as a landscape' },
@@ -199,7 +199,7 @@ export default [
     formats: { VST3: 1, AU: 1, CLAP: 1, Standalone: 1 }, build: cmake('advanced-reverb'),
   },
   {
-    id: 'advanced-delay', window: 'delay', bank: 'Space', hint: 'Drag the echoes, then press Freeze', name: 'Advanced Delay', kind: 'Delay', accent: '#ff6ab0', presets: 50,
+    id: 'advanced-delay', window: 'delay', hint: 'Drag the echoes, then press Freeze', name: 'Advanced Delay', kind: 'Delay', accent: '#ff6ab0', presets: 50,
     line: 'Ping pong, tape and reverse echoes, and a freeze that turns tails into new parts.',
     intro: 'The top shows every echo in time, left and right. Below it are the last seconds of echoes, ready to hold, flip and drag onto a track.',
     card: { i: 'delay.webp', w: 1920, h: 1280, alt: 'Advanced Delay with its echoes in time and the recent tail below' },
@@ -224,7 +224,7 @@ export default [
     formats: { VST3: 1, AU: 1, CLAP: 1, Standalone: 1 }, build: cmake('advanced-delay'),
   },
   {
-    id: 'advanced-saturator', window: 'sat', bank: 'Tone', hint: 'Turn up the Drive, then hit SLAM', name: 'Advanced Saturator', kind: 'Saturation', accent: '#ff9a3c', presets: 71,
+    id: 'advanced-saturator', window: 'sat', hint: 'Turn up the Drive, then hit SLAM', name: 'Advanced Saturator', kind: 'Saturation', accent: '#ff9a3c', presets: 71,
     line: 'Warmth, grit and outright destruction, with 28 styles on up to six bands.',
     intro: 'One big Drive knob when that is all you want. Split the sound and connect modulation when it is not. The display shows the curve and the harmonics of the style you picked.',
     card: { i: 'saturator.webp', w: 2240, h: 1400, alt: 'Advanced Saturator with three bands, a tube style and its modulation' },
@@ -249,7 +249,7 @@ export default [
     formats: { VST3: 1, AU: 1, CLAP: 1, Standalone: 1 }, build: cmake('advanced-saturator'),
   },
   {
-    id: 'advanced-gate', window: 'gate', bank: 'Dynamics', hint: 'Move the threshold line', name: 'Advanced Gate', kind: 'Gate and expander', accent: '#3ab8ff', presets: 45,
+    id: 'advanced-gate', window: 'gate', hint: 'Move the threshold line', name: 'Advanced Gate', kind: 'Gate and expander', accent: '#3ab8ff', presets: 45,
     line: 'Stops bleed and noise, shapes drums, ducks one track under another.',
     intro: 'You see what goes in, what comes out, and the two lines where the gate opens and closes. Drag them.',
     card: { i: 'gate.webp', w: 1920, h: 1240, alt: 'Advanced Gate on a snare microphone, with the bleed shown dark' },
@@ -274,7 +274,7 @@ export default [
     formats: { VST3: 1, AU: 1, CLAP: 1, Standalone: 1 }, build: cmake('advanced-gate'),
   },
   {
-    id: 'advanced-deesser', window: 'deess', bank: 'Dynamics', hint: 'Turn up Range, move the teal lines', name: 'Advanced De-Esser', kind: 'De-esser', accent: '#2fd6c8', presets: 34,
+    id: 'advanced-deesser', window: 'deess', hint: 'Turn up Range, move the teal lines', name: 'Advanced De-Esser', kind: 'De-esser', accent: '#2fd6c8', presets: 34,
     line: 'Turns down sharp S sounds and harsh highs without dulling the rest.',
     intro: 'Teal is what gets taken away, green is what comes out. The default settings suit most voices.',
     card: { i: 'deesser.webp', w: 2112, h: 1360, alt: 'Advanced De-Esser showing what it takes out of a voice' },

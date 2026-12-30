@@ -3,7 +3,7 @@
 const E = globalThis.CORE, { st, still, clamp } = E, hero = document.querySelector('.hero'), $ = (s) => hero.querySelector(s), root = document.documentElement;
 const IDS = hero.dataset.windows.split(' '), n = IDS.length, stage = $('.stage'), panel = $('.panel'), tabs = $('.tabs');
 const INFO = JSON.parse($('script').textContent); // name, hint and page of each plugin, written by build.mjs
-const two = (v) => String(v).padStart(2, '0'); let bank = '';
+const two = (v) => String(v).padStart(2, '0');
 const mod = (v) => ((v % n) + n) % n, wrap = (d) => mod(d + n / 2) - n / 2, { abs, sign, min, max } = Math;
 let cur = null, since = 0, turn = 0, goal = 0, moved = false, idle = n > 1, next = 9, tick = 0; const used = {};
 
@@ -13,7 +13,7 @@ const lead = (k) => {
   if (k === cur) return; if (cur && !used[cur]) E.zero(cur); if (!cur) for (const q in E.real) E.zero(q);
   cur = k; since = E.T; if (!used[k]) E.real[k].start?.(); const i = INFO[k];
   if (n > 1) {
-    const show = (q, t) => { $(q).textContent = t; }, load = $('.load'); $('.browse').style.setProperty('--c', E.real[k].accent); show('.num', two(IDS.indexOf(k) + 1)); show('.browse h2', i.name); show('.about', i.line); show('.hint', i.hint);
+    const show = (q, t) => { $(q).textContent = t; }, load = $('.load'); $('.browse').style.setProperty('--c', E.real[k].accent); show('.num', two(IDS.indexOf(k) + 1)); show('.browse h2', i.name); show('.hint', i.hint);
     const more = $('.more'); more.href = i.page; more.textContent = `More about ${i.name.replace('Advanced ', '')}`; load.classList.remove('in'); void load.offsetWidth; load.classList.add('in');
   } else $('.now p').textContent = i.hint;
   for (const c of cards) { const f = c.k === k; c.el.classList.toggle('front', f); for (const h of c.el.querySelectorAll('.hit')) h.inert = !f; }
@@ -32,7 +32,7 @@ E.before.push((t) => {
 });
 
 // ---- the windows ----
-const to = (i) => { goal = i + n * Math.round((goal - i) / n); }, step = (d) => { let g = Math.round(goal); do g += d; while (bank && INFO[IDS[mod(g)]].bank !== bank); goal = g; };
+const to = (i) => { goal = i + n * Math.round((goal - i) / n); }, step = (d) => { goal = Math.round(goal) + d; };
 const cards = IDS.map((k, i) => {
   const el = document.createElement('section'); el.className = 'card'; el.setAttribute('aria-label', INFO[k].name); stage.append(el); const w = E.window(el, k, { use: () => use(k) }); w.zoom = () => 1;
   const floor = document.createElement('canvas'); floor.className = 'floor'; el.append(floor); el.addEventListener('click', () => { if (cur !== k && !moved) to(i); });
@@ -48,10 +48,7 @@ for (const k of IDS) {
   if (k === 'mb') button('Next band', () => S.hand[7 + (S.sel + 1) % 4].down());
   panel.append(el);
 }
-if (tabs) IDS.forEach((k, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'tab cap'; b.dataset.k = k; b.style.setProperty('--c', E.real[k].accent); const s = document.createElement('i'), t = document.createElement('span'), c = document.createElement('small'); s.textContent = two(i + 1); t.textContent = INFO[k].name.replace('Advanced ', ''); c.textContent = INFO[k].presets; b.append(s, t, c); b.setAttribute('aria-label', INFO[k].name); b.addEventListener('click', () => { if (bank && INFO[k].bank !== bank) pick(''); to(i); }); tabs.append(b); });
-// the groups: the arrows then stay inside the chosen one
-const pick = (name) => { bank = name; for (const b of hero.querySelectorAll('.banks button')) b.setAttribute('aria-pressed', b.dataset.bank === name); for (const b of tabs.children) b.classList.toggle('out', !!name && INFO[b.dataset.k].bank !== name); if (name && INFO[IDS[mod(Math.round(goal))]].bank !== name) step(1); };
-for (const b of hero.querySelectorAll('.banks button')) b.addEventListener('click', () => pick(b.dataset.bank));
+if (tabs) IDS.forEach((k, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'tab'; b.dataset.k = k; b.style.setProperty('--c', E.real[k].accent); b.textContent = INFO[k].name.replace('Advanced ', ''); b.setAttribute('aria-label', INFO[k].name); b.addEventListener('click', () => to(i)); tabs.append(b); });
 $('.reset').addEventListener('click', reset);
 
 // ---- turning it: arrows, keys, a swipe, or a sideways scroll ----

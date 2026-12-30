@@ -156,7 +156,7 @@ footer li a{text-decoration:none}footer li a:hover{text-decoration:underline}
 @media(min-width:861px){.unit:first-child{grid-column:span 2}.unit:first-child .shot{position:relative;min-height:240px}.unit:first-child .shot img{position:absolute;inset:0;height:100%;aspect-ratio:auto}}
 @media(min-width:621px) and (max-width:860px){.unit:first-child{grid-column:span 2}}
 @media(max-width:760px){
-  .hero{height:auto;min-height:0;max-height:none;padding:16px 0 10px}.hero .bar{gap:12px 8px;padding:0 12px}.hero .bar h1{font-size:1.35rem}
+  .hero.hero{height:auto;min-height:0;max-height:none;padding:16px 0 10px}.hero .bar{gap:12px 8px;padding:0 12px}.hero .bar h1{font-size:1.35rem}
   .stage{flex:none;height:62vw;margin:18px 0 16px}.card .dialhit{pointer-events:none}
   .now{flex-direction:column;align-items:center;gap:2px}
   .panel{display:block;min-height:196px;padding:12px 8px 0}.panel>[hidden]{display:none!important}.panel>div{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px 6px}.panel .knob{width:68px}.panel .dial{width:58px;height:58px}.panel .piano{width:100%;height:92px}
