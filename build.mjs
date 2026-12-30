@@ -139,32 +139,30 @@ const tour = (p) => `<section class="pin tour" style="--n:${p.tour.length}"><div
 // Lines from the source of Advanced MB, the plugin that comes apart; they fly behind it.
 const flying = JSON.parse(readFileSync('code.json', 'utf8')).map(([, l]) => l);
 
-// The measurements on the home page: every plugin against its own settings. Switched off for now (site.proof); the plugin pages have the charts.
-const line = (id, name) => proof[id].chart.lines.find((l) => l.name === name && l.points.length > 2).points, by = (id) => plugins.find((p) => p.id === id);
-const over = line('advanced-compressor', '4:1'), slope = (over.at(-1)[1] - over.at(-6)[1]) / (over.at(-1)[0] - over.at(-6)[0]);
-const num = (id, i) => proof[id].numbers[i][0], repeat = `<a href="${repo('pfs-site')}/tree/main/tools/measure">Run the tests yourself</a>`;
-const SETGOT = [
-  { id: 'advanced-compressor', h: 'The ratio is the ratio', set: ['Ratio', '4:1'], got: `${(1 / slope).toFixed(2)}:1`, p: 'At 4:1, a sound that goes 10 dB over the threshold should come out 2.5 dB over. It does, and 2:1 and 100:1 are on the mark too.' },
-  { id: 'advanced-limiter', h: 'The ceiling holds', set: ['Ceiling', '−1.0 dB'], got: `${num('advanced-limiter', 0).replace(' dBTP', '')} dB`, p: 'We turned a mix up by as much as 24 dB. The peaks, even the ones between the samples, stop where the knob tells them to.' },
-  { id: 'advanced-gate', h: 'It opens where you say', set: ['Threshold', '−30.0 dB'], got: num('advanced-gate', 0), p: `The level rises until the gate opens, then falls until it closes. Set to close 6 dB lower, it closes at ${num('advanced-gate', 1)}.` },
-  { id: 'advanced-reverb', h: 'Two seconds means two seconds', set: ['Decay', '2.00 s'], got: num('advanced-reverb', 0).split(', ')[1], p: 'That is how long the tail takes to fade by 60 dB, the usual way to time a reverb. So you can fit it to the song by numbers.' },
-  { id: 'advanced-delay', h: 'Every echo on time', set: ['Time', '250.0 ms'], got: '250.0 ms', p: 'Twelve echoes later it is still not one sample off the beat, and each echo is exactly as loud as the feedback knob says.' },
+// Where the plugins stand and where they are going, told in three ways until one is picked (site.story; src/proof.css, src/scenes.js).
+// Set `done` only for what has really happened: the first step is what proof.json holds, the others start empty.
+const measuredOnes = plugins.filter((p) => proof[p.id]), count = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'], few = (n) => count[n] || n;
+const STEPS = [
+  { h: 'Measured', short: 'Measured', p: `${few(measuredOnes.length)[0].toUpperCase()}${few(measuredOnes.length).slice(1)} of ${few(plugins.length)} are measured so far, and the results are on their pages.`, state: 'Done', done: measuredOnes.map((p) => p.id) },
+  { h: 'Real songs', short: 'Real songs', p: 'Used on full mixes, by people who mix, to find what the lab does not show.', state: 'Next', done: [] },
+  { h: 'Side by side', short: 'Side by side', p: 'Blind, at the same loudness, against the plugins people already use.', state: 'Planned', done: [] },
+  { h: 'Better', short: 'Better', p: 'What loses gets retuned. Then it goes back into real songs.', state: 'Repeat', done: [] },
 ];
-const PUSH = [
-  { id: 'advanced-limiter', h: 'Way too loud', set: 'Ceiling at −1 dB', p: 'A whole mix, turned up by 24 dB. Does anything get over?', kind: 'peak', reads: ['Pushed by', 'True peak'], end: 'The mix never went over.' },
-  { id: 'advanced-deesser', h: 'From a whisper to a shout', set: 'Range at 8 dB', p: 'The same voice, 40 dB apart. Does every S still get the same cut?', kind: 'ess', reads: ['Voice level', 'Change on every S'], end: 'Same S, same cut, at every level.' },
-  { id: 'advanced-mb', h: 'Squash one band, hard', set: 'Low band at −12 dB, the others at zero', p: 'Do the other bands really stay put?', kind: 'mb', reads: ['Frequency', 'Change'], end: `Above 500 Hz: ${num('advanced-mb', 0)}, at most.` },
-];
-// The same chart as on the plugin's page, with its target named for what it is.
-const against = (id, h, size) => { const c = proof[id].chart; return chart({ ...c, lines: c.lines.map((l) => (l.role === 'reference' && l.name ? { ...l, name: 'The setting' } : l)) }, esc(h), size); };
-const lead = (h, p) => `<div class="lead2">${hd('Measured', h)}<p>${p[0]} <span class="more">${p[1]} ${repeat}.</span></p></div>`;
-const setgot = `<section class="pin setgot" data-proof="set" style="--n:${SETGOT.length}"><div class="held">${lead('What you set is what you get', ['Every plugin is tested against its own knobs, not against other plugins or vintage gear.', 'We set the knob, ran sound through, and measured what came out.'])}
-<div class="shows">${SETGOT.map((s) => `<div class="show" style="--c:${by(s.id).accent}"><div class="words"><p class="who">${by(s.id).name}</p><h3>${s.h}</h3>
-<div class="duo"><div><span>${s.set[0]} set to</span><b>${s.set[1]}</b></div><div class="got"><span>We measured</span><b>${s.got}</b><i aria-hidden="true">measuring</i></div></div><p>${s.p}</p></div>${against(s.id, s.h)}</div>`).join('')}</div></div></section>`;
-const push = `<section class="pin push" data-proof="push" style="--n:${PUSH.length}"><div class="held">${lead('We tried to break them', ['Every plugin is tested against its own knobs, not against other plugins or vintage gear.', 'We set the knob, then pushed the sound far past normal to see if it still holds. Your scroll does the pushing.'])}
-<div class="shows">${PUSH.map((s) => `<div class="show" data-kind="${s.kind}" style="--c:${by(s.id).accent}"><div class="words"><p class="who">${by(s.id).name}</p><h3>${s.h}</h3><p><strong>The setting: ${s.set}.</strong> ${s.p}</p></div><div class="wide1">${against(s.id, s.h, [1240, 350])}</div><div class="slim1">${against(s.id, s.h)}</div>
-<div class="gauge"><div class="ladder" aria-hidden="true"></div><div class="duo"><div><span>${s.reads[0]}</span><b></b></div><div class="got"><span>${s.reads[1]}</span><b></b></div></div><p class="end">${s.end}</p></div></div>`).join('')}</div></div></section>`;
-const proofs = { off: '', set: setgot, push }[site.proof];
+const tests = `<a href="${repo('pfs-site')}/tree/main/tools/measure">Run the tests yourself</a>`;
+const told = (tag, h, p, more) => `<div class="lead2">${hd(tag, h)}<p>${p} <span class="more">${more}</span></p></div>`;
+const ang = (db) => -48 + 96 * (10 ** (db / 20) - 0.1) / (10 ** (3 / 20) - 0.1), arc = (db, r) => { const a = ang(db) * Math.PI / 180; return `${(200 + Math.sin(a) * r).toFixed(1)} ${(226 - Math.cos(a) * r).toFixed(1)}`; };
+const dial = `<svg class="vu" viewBox="0 0 400 236" role="img" aria-label="A level meter that settles on zero"><defs><clipPath id="glass"><rect width="400" height="236" rx="5"/></clipPath></defs><g clip-path="url(#glass)"><rect class="card0" width="400" height="236"/><path class="curve" d="M${arc(-20, 160)}A160 160 0 0 1 ${arc(0, 160)}"/><path class="curve hot" d="M${arc(0, 160)}A160 160 0 0 1 ${arc(3, 160)}"/>${[-20, -10, -7, -5, -3, -2, -1, 0, 1, 2, 3].map((v) => `<path class="tick${v > 0 ? ' hot' : ''}" d="M${arc(v, 160)}L${arc(v, v ? 172 : 178)}"/>${[-1, 1, 2, -2].includes(v) ? '' : `<text class="${v > 0 ? 'hot' : ''}" x="${arc(v, 188).split(' ')[0]}" y="${+arc(v, 188).split(' ')[1] + 4}">${Math.abs(v)}</text>`}`).join('')}<text class="unit" x="200" y="140">PLUGIN SYNTHESIS</text><g class="needle" data-zero="${ang(0).toFixed(2)}"><path d="M200 226V50"/></g><circle class="hub" cx="200" cy="236" r="26"/></g></svg>`;
+const stepList = (cls) => `<ol class="${cls}">${STEPS.map((s, i) => `<li data-state="${s.state.toLowerCase()}"><i aria-hidden="true"></i><h3>${s.h}</h3><b>${s.state}</b><p>${s.p}</p></li>`).join('')}</ol>`;
+const stories = {
+  zero: `<section class="pin zero" data-story="zero"><div class="held">${told('The baseline', 'Calibrated first. Tuned by ear next.', 'Before a session, you line your gear up to zero. We did the same with our plugins.', `They start from a point anyone can check, and from here they are tuned on real music. ${tests}.`)}
+<div class="calib"><div class="vubox">${dial}</div>${stepList('stages')}</div></div></section>`,
+  chain: `<section class="pin goround" data-story="chain"><div class="held">${told('The process', 'Measured today. Better every round.', 'Today you get a starting point that anyone can check.', `From here every plugin goes around this loop, and because the code is public, you can follow every change. ${tests}.`)}
+<div class="patch">${stepList('units')}<svg class="back" viewBox="0 0 1000 90" preserveAspectRatio="none" aria-hidden="true"><path d="M875 0V44Q875 70 849 70H401Q375 70 375 44V0"/></svg><p class="again">and around again</p></div></div></section>`,
+  board: `<section class="lights" data-story="board">${told('The scoreboard', 'Watch the lights come on', 'Every plugin starts from a measured baseline. Then it has to earn the other three lights.', `Those are real songs, a blind comparison with plugins people already use, and a retune by ear. ${tests}.`)}
+<p class="tally"><b>${STEPS.reduce((n, s) => n + s.done.length, 0)}</b> of ${plugins.length * STEPS.length} lights are on</p>
+<div class="wide"><table><thead><tr><th scope="col">Plugin</th>${STEPS.map((s) => `<th scope="col">${s.short}</th>`).join('')}</tr></thead><tbody>${plugins.map((p) => `<tr style="--c:${p.accent}"><th scope="row"><a href="${p.id}.html">${p.name.replace('Advanced ', '<span class="pre">Advanced </span>')}</a></th>${STEPS.map((s) => `<td><i class="${s.done.includes(p.id) ? 'lit' : ''}"></i><span class="sr">${s.done.includes(p.id) ? 'Yes' : 'Not yet'}</span></td>`).join('')}</tr>`).join('')}</tbody></table></div></section>`,
+};
+const proofs = process.env.PREVIEW ? Object.values(stories).join('\n') : stories[site.story] || '';
 
 const home = `${hero(playable, `<h1>${site.demoSound ? 'Open source plugins you can play right here' : 'Open source plugins. <span>Every knob, every line of code.</span>'}</h1>`)}
 
@@ -180,7 +178,7 @@ ${proofs}
 
 <section class="pin apart"><div class="held"><canvas class="fly" aria-hidden="true"></canvas>
 <div class="says">${hd('GPL-3.0', 'Open source, so look inside')}
-<p>Every plugin is under the GPL, version 3. The code, the tests and the build scripts are all public. If you pass on a changed version, you share its source too. We measure what the plugins do as well: the charts are on their pages, and you can run the tests yourself.</p>
+<p>Every plugin is under the GPL, version 3. The code, the tests and the build scripts are all public. If you pass on a changed version, you share its source too.</p>
 <ol class="parts"><li>The panel</li><li>The grid</li><li>The spectrum</li><li>The bands you drag</li><li>The knobs and buttons</li></ol>
 <p><a class="btn" href="${site.github}">See the code</a></p></div>
 <div class="rig" aria-hidden="true"></div>
@@ -254,8 +252,10 @@ if (process.env.PREVIEW) { // the private preview is on a host that does not ser
   for (const f of readdirSync('dist/media/ab').filter((name) => name.endsWith('.flac'))) { execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', `dist/media/ab/${f}`, `dist/media/ab/${f.replace('.flac', '.wav')}`]); rmSync(`dist/media/ab/${f}`); }
   writeFileSync('dist/ab.js', readFileSync('dist/ab.js', 'utf8').replace('.flac`', '.wav`'));
 }
+// Only in the preview: compare the three ways to tell the story.
+const compare = process.env.PREVIEW ? `<div class="compare"><style>.compare{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:900;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px;width:max-content;max-width:calc(100vw - 16px);padding:6px 10px;border:1px solid #46494d;border-radius:6px;background:#000;box-shadow:0 8px 30px #000;font:500 13px Barlow,sans-serif;color:#a9adb1}.compare div{display:flex;align-items:center;gap:4px}.compare button{min-height:36px;padding:0 10px;border:0;border-radius:4px;background:#1d1f21;color:#fff;font:inherit;cursor:pointer}.compare button[aria-pressed=true]{background:#fff;color:#000}[data-story]:not(.shown){display:none!important}</style><div role="group" aria-label="Baseline">Baseline ${[['zero', 'Zero point'], ['chain', 'The loop'], ['board', 'Scoreboard']].map(([k, t]) => `<button type="button" data-n="${k}">${t}</button>`).join('')}</div><script>addEventListener('DOMContentLoaded',()=>{const all=(q)=>[...document.querySelectorAll(q)],b=all('[data-n]'),s=all('[data-story]'),go=(k,j)=>{for(const x of b)x.setAttribute('aria-pressed',x.dataset.n===k);for(const x of s)x.classList.toggle('shown',x.dataset.story===k);dispatchEvent(new Event('resize'));if(j)scrollTo({top:document.querySelector('.shown').getBoundingClientRect().top+scrollY-70,behavior:'instant'})};for(const x of b)x.onclick=()=>go(x.dataset.n,true);go('${site.story}')})</script></div>` : '';
 page({ file: 'index.html', title: site.name, image: 'eq-clashes.png',
-  description: 'Open source audio plugins for mixing, tuning and playing: EQ, dynamics, reverb, delay, saturation, a synth and a vocal pitch editor. GPL licensed.', body: home });
+  description: 'Open source audio plugins for mixing, tuning and playing: EQ, dynamics, reverb, delay, saturation, a synth and a vocal pitch editor. GPL licensed.', body: home + compare });
 for (const p of plugins) {
   page({ file: `${p.id}.html`, title: p.name, description: p.line, image: p.hero.i, accent: p.accent, body: pluginBody(p) });
 }

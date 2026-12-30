@@ -98,23 +98,11 @@ if (proof) {
   if (location.hash === '#measured' && q.on) requestAnimationFrame(() => scrollTo({ top: proof.getBoundingClientRect().top + scrollY + innerHeight * 0.5, behavior: 'instant' }));
 }
 
-// ---- the measurements on the home page: set and get, or the scroll as pressure ----
-const follow = (p, list, tail) => { const x = p * (list.length - tail), lead = min(list.length - 1, Math.floor(x)); list.forEach((c, i) => { c.classList.toggle('on', i === lead); c.inert = i !== lead; }); list[lead].closest('.pin').style.setProperty('--hc', list[lead].style.getPropertyValue('--c')); return (i) => x - i; };
-const setgot = document.querySelector('.setgot');
-if (setgot) { const list = all('.show', setgot); pin(setgot, (p) => { const at = follow(p, list, 0.15); list.forEach((c, i) => { const u = still ? 1 : ease(span(at(i), 0.02, 0.55)); c.style.setProperty('--u', u.toFixed(4)); c.classList.toggle('landed', u > 0.97); }); }); }
-const push = document.querySelector('.push');
-if (push) {
-  const sgn = (v, d, unit) => `${v > 0 ? '+' : ''}${(abs(v) < 0.5 * 10 ** -d ? 0 : v).toFixed(d)} ${unit}`.replace('-', '−'), hz = (f) => (f < 1000 ? `${round(f)} Hz` : `${(f / 1000).toFixed(f < 9950 ? 2 : 1)} kHz`);
-  const read = (l, v) => { const p = l.points; let i = p.findIndex((q) => q[0] >= v); if (i < 0) i = p.length - 1; if (!i) return p[0][1]; const [a, b] = [p[i - 1], p[i]]; return mixv(a[1], b[1], (v - a[0]) / (b[0] - a[0] || 1)); };
-  const list = all('.show', push).map((el) => { const d = JSON.parse(el.querySelector('script').textContent), line = (r) => d.lines.find((l) => l.role === r), curs = all('svg', el).map((svg) => { const { width: w, height: h } = svg.viewBox.baseVal, g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.setAttribute('class', 'cursor'); g.innerHTML = `<path d="M0 24V${h - 48}"/><circle r="8"/>`; svg.append(g); return { g, w, h }; }); const lad = el.querySelector('.ladder'); lad.innerHTML = '<i></i>'.repeat(32); return { el, d, main: line('measured'), ref: line('reference'), curs, leds: [...lad.children], out: all('.duo b', el) }; });
-  const say = {
-    peak: (v, o) => [sgn(v, 1, 'dB'), sgn(read(o.main, v), 1, 'dBTP')], ess: (v, o) => [sgn(v, 0, 'dB'), sgn(read(o.main, v), 1, 'dB')], mb: (v, o) => [hz(v), sgn(read(o.main, v), 2, 'dB')],
-    eq: (v, o) => { const i = o.main.points.findIndex((q) => q[0] >= v), k = i < 0 ? o.main.points.length - 1 : i; return [hz(v), `${abs(o.main.points[k][1] - o.ref.points[k][1]).toFixed(2)} dB`]; },
-  };
-  const Y = { peak: [-3, 1], ess: [-10, 2], eq: [-12, 12], mb: [-15, 3] };
-  pin(push, (p) => { const at = follow(p, list.map((o) => o.el), 0.1); list.forEach((o) => { const i = list.indexOf(o), u = still ? 1 : span(at(i), 0.06, 0.74), { min: a, max: b, log } = o.d.x, k = o.el.dataset.kind, v = log ? a * (b / a) ** u : mixv(a, b, u), [lo, hi] = Y[k]; o.el.style.setProperty('--u', u.toFixed(4)); o.el.classList.toggle('landed', u > 0.985);
-    const [l, r] = say[k](v, o); if (o.out[0].textContent !== l) o.out[0].textContent = l; if (o.out[1].textContent !== r) o.out[1].textContent = r; for (const { g, w, h } of o.curs) { g.setAttribute('transform', `translate(${(56 + u * (w - 80)).toFixed(1)} 0)`); g.lastChild.setAttribute('cy', (h - 48 - clamp((read(o.main, v) - lo) / (hi - lo), 0, 1) * (h - 72)).toFixed(1)); } const n = round(u * 32); if (o.n !== n) { o.n = n; o.leds.forEach((e, j) => e.classList.toggle('lit', j < n)); } }); });
-}
+// ---- the baseline: a meter settles on zero, or the signal goes around the loop ----
+const zero = document.querySelector('.zero'), trip = document.querySelector('.goround');
+const light = (list, n) => list.forEach((e, i) => e.classList.toggle('on', i < n));
+if (zero) { const needle = zero.querySelector('.needle'), list = all('.stages li', zero), at0 = +needle.dataset.zero; pin(zero, (p) => { const u = still ? 1 : span(p, 0.02, 0.42), a = at0 - 48 * 2 * (1 - u) ** 3 * Math.cos(u * 15) * (u < 0.01 ? 0.75 : 0.62); needle.style.transform = `rotate(${clamp(a, -52, 52).toFixed(2)}deg)`; light(list, still ? 4 : u < 0.97 ? 0 : 1 + round(span(p, 0.45, 0.86) * 3)); }); }
+if (trip) { const list = all('.units li', trip), box = trip.querySelector('.patch'); pin(trip, (p) => { const u = still ? 1 : span(p, 0.03, 0.9); box.style.setProperty('--run', clamp(u / 0.75, 0, 1).toFixed(4)); box.style.setProperty('--ret', span(u, 0.75, 1).toFixed(4)); light(list, still ? 4 : 1 + Math.floor(clamp(u / 0.75, 0, 1) * 3 + 0.02)); box.classList.toggle('closed', u > 0.97); }); }
 
 // ---- 2. a window comes apart into its layers ----
 const open = document.querySelector('.apart'); let apart;
