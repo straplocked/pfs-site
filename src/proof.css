@@ -45,7 +45,7 @@
 @media(max-width:860px) and (max-height:760px){.setgot .show .words p:last-child,.lead2 .more{display:none}}
 @media(prefers-reduced-motion:reduce){.setgot .got b{clip-path:none}.push .end{opacity:1;transform:none}}
 
-@media(max-width:860px) and (max-height:700px){.count .bigdial{display:none}.push .chart svg{max-height:16svh}.setgot .show .chart svg{max-height:22svh}html.pins .push .hd h2{font-size:1.15rem}html .push .snipe{display:none}}
+@media(max-width:860px) and (max-height:700px){.count .bigdial{display:none}.push .chart svg{max-height:13svh}.setgot .show .chart svg{max-height:22svh}html.pins .push .hd h2{font-size:1.15rem}html .push .snipe{display:none}}
 @media(max-width:480px){.pins .hd h2,.calm .hd h2,.hd h2{font-size:1.35rem}.snipe{margin-bottom:-6px}}
 
 .push .words strong{color:#fff;font-weight:600}
