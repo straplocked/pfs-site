@@ -115,7 +115,6 @@ if (push) {
   pin(push, (p) => { const at = follow(p, list.map((o) => o.el), 0.1); list.forEach((o) => { const i = list.indexOf(o), u = still ? 1 : span(at(i), 0.06, 0.74), { min: a, max: b, log } = o.d.x, k = o.el.dataset.kind, v = log ? a * (b / a) ** u : mixv(a, b, u), [lo, hi] = Y[k]; o.el.style.setProperty('--u', u.toFixed(4)); o.el.classList.toggle('landed', u > 0.985);
     const [l, r] = say[k](v, o); if (o.out[0].textContent !== l) o.out[0].textContent = l; if (o.out[1].textContent !== r) o.out[1].textContent = r; for (const { g, w, h } of o.curs) { g.setAttribute('transform', `translate(${(56 + u * (w - 80)).toFixed(1)} 0)`); g.lastChild.setAttribute('cy', (h - 48 - clamp((read(o.main, v) - lo) / (hi - lo), 0, 1) * (h - 72)).toFixed(1)); } const n = round(u * 32); if (o.n !== n) { o.n = n; o.leds.forEach((e, j) => e.classList.toggle('lit', j < n)); } }); });
 }
-for (const wall of all('.evidence')) { const mods = all('.mods button', wall), shows = all('.show', wall); mods.forEach((b, i) => b.addEventListener('click', () => { wall.style.setProperty('--hc', b.style.getPropertyValue('--c')); mods.forEach((m, j) => m.setAttribute('aria-pressed', i === j)); shows.forEach((s, j) => { s.classList.toggle('on', i === j); }); })); }
 
 // ---- 2. a window comes apart into its layers ----
 const open = document.querySelector('.apart'); let apart;

@@ -25,7 +25,7 @@ python3 -m http.server -d dist 8000     # look at it on http://localhost:8000
 | The four songs, and the effects and synth behind the windows | `src/sound.js` |
 | Sound on and off, the clock, the big knobs on phones | `src/engine.js` |
 | The player in the menu bar: speaker icon, song list, play and stop | `src/player.js` |
-| The measurements, headline styles and closing section on the home page (`proof` and `head` in `site.config.mjs` pick the version) | `src/proof.css` |
+| The measurements, headline styles and closing section on the home page (`proof` in `site.config.mjs` picks the version of the measurements) | `src/proof.css` |
 | The code that flies behind the last scene, taken from Advanced MB | `code.json` |
 | The pinned scenes that follow the scroll, on the home page and the plugin pages (the steps are in `plugins.mjs`: `ride`, `tour`) | `src/scenes.js` |
 | Layout and lettering | `src/style.css` |
