@@ -1,7 +1,8 @@
 // The pinned scenes under the carousel on the home page. Each .pin is a tall section whose inside stays put while you scroll through it.
 // The page scrolls normally; a scene only reads how far you are.
 {
-const E = globalThis.CORE, { st, still, clamp, FMT } = E, root = document.documentElement, { abs, min, max, round } = Math;
+// Calm instead of pinned: reduced motion, and phones held sideways, where a scene does not fit.
+const E = globalThis.CORE, { st, clamp, FMT } = E, still = E.still || innerHeight < 480, root = document.documentElement, { abs, min, max, round } = Math;
 const all = (s, el = document) => [...el.querySelectorAll(s)], ease = (u) => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); }, span = (p, a, b) => clamp((p - a) / (b - a), 0, 1), mixv = (a, b, u) => a + (b - a) * u;
 const roomy = matchMedia('(min-width:861px) and (min-height:600px)'), pins = [];
 root.classList.add(still ? 'calm' : 'pins');
@@ -93,12 +94,46 @@ if (proof) {
   if (location.hash === '#measured' && q.on) requestAnimationFrame(() => scrollTo({ top: proof.getBoundingClientRect().top + scrollY + innerHeight * 0.5, behavior: 'instant' }));
 }
 
+// ---- the measurements on the home page: set and get, or the scroll as pressure ----
+const follow = (p, list, tail) => { const x = p * (list.length - tail), lead = min(list.length - 1, Math.floor(x)); list.forEach((c, i) => { c.classList.toggle('on', i === lead); c.inert = i !== lead; }); list[lead].closest('.pin').style.setProperty('--hc', list[lead].style.getPropertyValue('--c')); return (i) => x - i; };
+const setgot = document.querySelector('.setgot');
+if (setgot) { const list = all('.show', setgot); pin(setgot, (p) => { const at = follow(p, list, 0.15); list.forEach((c, i) => { const u = still ? 1 : ease(span(at(i), 0.02, 0.55)); c.style.setProperty('--u', u.toFixed(4)); c.classList.toggle('landed', u > 0.97); }); }); }
+const push = document.querySelector('.push');
+if (push) {
+  const sgn = (v, d, unit) => `${v > 0 ? '+' : ''}${(abs(v) < 0.5 * 10 ** -d ? 0 : v).toFixed(d)} ${unit}`.replace('-', '−'), hz = (f) => (f < 1000 ? `${round(f)} Hz` : `${(f / 1000).toFixed(f < 9950 ? 2 : 1)} kHz`);
+  const read = (l, v) => { const p = l.points; let i = p.findIndex((q) => q[0] >= v); if (i < 0) i = p.length - 1; if (!i) return p[0][1]; const [a, b] = [p[i - 1], p[i]]; return mixv(a[1], b[1], (v - a[0]) / (b[0] - a[0] || 1)); };
+  const list = all('.show', push).map((el) => { const d = JSON.parse(el.querySelector('script').textContent), line = (r) => d.lines.find((l) => l.role === r), curs = all('svg', el).map((svg) => { const { width: w, height: h } = svg.viewBox.baseVal, g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.setAttribute('class', 'cursor'); g.innerHTML = `<path d="M0 24V${h - 48}"/><circle r="8"/>`; svg.append(g); return { g, w, h }; }); const lad = el.querySelector('.ladder'); lad.innerHTML = '<i></i>'.repeat(32); return { el, d, main: line('measured'), ref: line('reference'), curs, leds: [...lad.children], out: all('.duo b', el) }; });
+  const say = {
+    peak: (v, o) => [sgn(v, 1, 'dB'), sgn(read(o.main, v), 1, 'dBTP')], ess: (v, o) => [sgn(v, 0, 'dB'), sgn(read(o.main, v), 1, 'dB')], mb: (v, o) => [hz(v), sgn(read(o.main, v), 2, 'dB')],
+    eq: (v, o) => { const i = o.main.points.findIndex((q) => q[0] >= v), k = i < 0 ? o.main.points.length - 1 : i; return [hz(v), `${abs(o.main.points[k][1] - o.ref.points[k][1]).toFixed(2)} dB`]; },
+  };
+  const Y = { peak: [-3, 1], ess: [-10, 2], eq: [-12, 12], mb: [-15, 3] };
+  pin(push, (p) => { const at = follow(p, list.map((o) => o.el), 0.1); list.forEach((o) => { const i = list.indexOf(o), u = still ? 1 : span(at(i), 0.06, 0.74), { min: a, max: b, log } = o.d.x, k = o.el.dataset.kind, v = log ? a * (b / a) ** u : mixv(a, b, u), [lo, hi] = Y[k]; o.el.style.setProperty('--u', u.toFixed(4)); o.el.classList.toggle('landed', u > 0.985);
+    const [l, r] = say[k](v, o); if (o.out[0].textContent !== l) o.out[0].textContent = l; if (o.out[1].textContent !== r) o.out[1].textContent = r; for (const { g, w, h } of o.curs) { g.setAttribute('transform', `translate(${(56 + u * (w - 80)).toFixed(1)} 0)`); g.lastChild.setAttribute('cy', (h - 48 - clamp((read(o.main, v) - lo) / (hi - lo), 0, 1) * (h - 72)).toFixed(1)); } const n = round(u * 32); if (o.n !== n) { o.n = n; o.leds.forEach((e, j) => e.classList.toggle('lit', j < n)); } }); });
+}
+for (const wall of all('.evidence')) { const mods = all('.mods button', wall), shows = all('.show', wall); mods.forEach((b, i) => b.addEventListener('click', () => { wall.style.setProperty('--hc', b.style.getPropertyValue('--c')); mods.forEach((m, j) => m.setAttribute('aria-pressed', i === j)); shows.forEach((s, j) => { s.classList.toggle('on', i === j); }); })); }
+
 // ---- 2. a window comes apart into its layers ----
 const open = document.querySelector('.apart'); let apart;
+// Its source code flies past behind it: every line is painted once and then only moved. The scroll and a slow drift bring them closer.
+const flight = (cv, lines) => {
+  const c = cv.getContext('2d'), F = 26, ink = (w) => (/^(const|auto|float|double|int|bool|return|static|constexpr|static_cast|size_t|true|false|nullptr|std)$/.test(w) ? '#ff7ab8' : /^[\d.]+f?$/.test(w) ? '#ffc83a' : /^[A-Za-z_]/.test(w) ? '#d9e6e0' : '#6fe39a');
+  const make = (t, i) => { const e = document.createElement('canvas'), q = e.getContext('2d'), font = `500 ${F}px "JetBrains Mono",monospace`; q.font = font; e.width = Math.ceil(q.measureText(t).width) + 4; e.height = F * 1.5; q.font = font; q.textBaseline = 'middle'; let x = 2; for (const w of t.match(/\w+|\s+|[^\w\s]+/g)) { q.fillStyle = ink(w); q.fillText(w, x, e.height / 2); x += q.measureText(w).width; } const a = i * 2.39996, r = 0.5 + ((i * 0.7549) % 1) * 1.1; return { e, x: Math.cos(a) * r * 1.25, y: Math.sin(a) * r, z: (i * 0.4142) % 1 }; };
+  let set = null, busy = false;
+  return (p, t, u) => {
+    if (!set) { if (!busy) { busy = true; (document.fonts?.load(`500 ${F}px "JetBrains Mono"`) || Promise.resolve()).finally(() => { set = lines.map(make); }); } return; }
+    const k = min(1.5, devicePixelRatio || 1), W = cv.clientWidth, H = cv.clientHeight; if (cv.width !== round(W * k) || cv.height !== round(H * k)) { cv.width = round(W * k); cv.height = round(H * k); } c.setTransform(k, 0, 0, k, 0, 0); c.clearRect(0, 0, W, H); const small = W < 861, cx = W * (small ? 0.5 : 0.62), cy = H * (small ? 0.66 : 0.5);
+    const at = set.map((q) => [q, (q.z + p * 1.5 + t * 0.022) % 1]).sort((a, b) => a[1] - b[1]);
+    for (const [q, z] of at) { const s = 0.24 / (1.1 - z), k = (0.36 + 0.55 * s) * (small ? 0.6 : 1), w = q.e.width * k, h = q.e.height * k, x = cx + q.x * W * 0.95 * s, y = cy + q.y * H * 1.15 * s; if (x - w / 2 > W || x + w / 2 < 0 || y > H + h || y < -h) continue; c.globalAlpha = clamp(z * 5, 0, 1) * clamp((1 - z) * 6, 0, 1) * (0.34 + 0.6 * z) * (0.35 + 0.65 * u); c.drawImage(q.e, x - w / 2, y - h / 2, w, h); }
+    c.globalAlpha = 1;
+  };
+};
 if (open) {
   const id = 'mb', S = E.real[id], rig = open.querySelector('.rig'), parts = all('.parts li', open), w = E.window(rig, id, { layers: [['grid'], ['signal'], ['front'], ['ctl']] }), Z = { grid: 95, signal: 200, front: 300, ctl: 405 }, z = [[w.el.querySelector('.skin'), 0]]; w.el.inert = true;
   for (const { cv, what: [k] } of w.cvs) { if (k !== 'ctl') { const g = document.createElement('div'), [x, y, W, H] = S.rect; g.className = 'glass'; Object.assign(g.style, { left: `${x / S.w * 100}%`, top: `${y / S.h * 100}%`, width: `${W / S.w * 100}%`, height: `${H / S.h * 100}%` }); w.el.insertBefore(g, cv); z.push([g, Z[k] - 1]); } z.push([cv, Z[k]]); }
+  const fly = flight(open.querySelector('.fly'), JSON.parse(open.querySelector('.held + script').textContent));
   apart = pin(open, (p, dt) => {
+    fly(p, still ? 0 : performance.now() / 1000, still ? 0.8 : ease(span(p, 0, 0.35)));
     if (!E.chain) return;
     const u = still ? 0.85 : ease(span(p, 0.08, 0.62)), W = rig.offsetWidth, ww = min(W * 0.86, rig.offsetHeight * 0.86 * S.w / S.h), turn = still ? 0 : (p - 0.5) * 26, k = u * ww / 800; w.el.style.width = `${ww}px`;
     w.el.style.transform = `translate(-50%,-50%) translate3d(${(-u * ww * 0.1).toFixed(1)}px,${(u * ww * 0.03).toFixed(1)}px,${(-u * ww * 0.36).toFixed(1)}px) rotateX(${(u * 17).toFixed(2)}deg) rotateY(${(u * (-34 - turn)).toFixed(2)}deg)`;
@@ -128,11 +163,11 @@ if (count) { const num = count.querySelector('b'), total = +num.textContent, bar
 // ---- the clock of the scenes ----
 for (const b of all('.hear')) { b.addEventListener('click', () => E.toggle()); }
 E.states.push((s) => { for (const b of all('.hear')) b.textContent = s === 'stopped' ? 'Hear it' : s === 'loading' ? 'Loading' : s === 'stopping' ? 'Stopping' : 'Stop the music'; });
-let last = 0, held = 0;
+let last = 0;
 const loop = (ms) => {
-  requestAnimationFrame(loop); const dt = min(0.05, (ms - last) / 1000 || 0.016); last = ms; if (document.hidden) return; if (still && held > 90) return; held++;
+  requestAnimationFrame(loop); const dt = min(0.05, (ms - last) / 1000 || 0.016); last = ms; if (document.hidden) return;
   if (E.chain) borrow(ride?.near && holds(ride) ? 'ride' : apart?.near && !still && holds(apart) ? 'apart' : null);
-  for (const q of pins) if (q.near) { const to = where(q); q.p = q.seen ? q.p + (to - q.p) * min(1, dt * 11) : to; if (abs(to - q.p) < 0.0004) q.p = to; q.seen = true; q.draw(q.p, dt); } else q.seen = false;
+  for (const q of pins) if (q.near) { if (still && (q.n = (q.n || 0) + 1) > 90) continue; const to = where(q); q.p = q.seen ? q.p + (to - q.p) * min(1, dt * 11) : to; if (abs(to - q.p) < 0.0004) q.p = to; q.seen = true; q.draw(q.p, dt); } else { q.seen = false; q.n = 0; }
 };
 requestAnimationFrame(loop);
 }

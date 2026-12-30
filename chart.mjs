@@ -1,11 +1,11 @@
 // Draws a measured chart (proof.json, made by tools/measure) as an SVG. src/scenes.js reveals the lines, src/proof.js adds the readout.
-const W = 800, H = 460, L = 56, R = 24, T = 24, B = 48;
+const L = 56, R = 24, T = 24, B = 48;
 const INK = { measured: '#1a9fc0', other: '#c97c17', reference: '#8b9298' };
 
-export function chart({ x, y, lines }, label) {
+export function chart({ x, y, lines }, label, [W, H] = [800, 460]) {
   const at = (a, from, to) => (v) => { const u = a.log ? Math.log(v / a.min) / Math.log(a.max / a.min) : (v - a.min) / (a.max - a.min); return +(from + Math.max(-0.02, Math.min(1.02, u)) * (to - from)).toFixed(1); };
   const px = at(x, L, W - R), py = at(y, H - B, T), named = lines.filter((l) => l.name);
-  const grid = `${y.ticks.map(([v, t]) => `<path d="M${L} ${py(v)}H${W - R}"/><text x="${L - 10}" y="${py(v) + 5}" text-anchor="end">${t.replace(/ .*/, '')}</text>`).join('')}${x.ticks.map(([v, t]) => `<path d="M${px(v)} ${T}V${H - B}"/><text x="${px(v)}" y="${H - B + 26}" text-anchor="${px(v) > W - 60 ? 'end' : 'middle'}">${t}</text>`).join('')}`;
+  const grid = `${y.ticks.map(([v, t]) => `<path d="M${L} ${py(v)}H${W - R}"/><text x="${L - 10}" y="${py(v) + 5}" text-anchor="end">${t.replace(/ .*/, '')}</text>`).join('')}${x.ticks.map(([v, t], i) => `<path d="M${px(v)} ${T}V${H - B}"/><text${i < x.ticks.length - 1 && px(v) > W - 60 - 12 * x.ticks.at(-1)[1].length ? ' class="close"' : ''} x="${px(v)}" y="${H - B + 26}" text-anchor="${px(v) > W - 60 ? 'end' : 'middle'}">${t}</text>`).join('')}`;
   const unit = (y.ticks.map(([, t]) => t).find((t) => t.includes(' ')) || '').replace(/^\S+ /, '');
   const drawn = [...lines].sort((a, b) => (a.role === 'reference' ? 0 : a.role === 'other' ? 1 : 2) - (b.role === 'reference' ? 0 : b.role === 'other' ? 1 : 2));
   const path = (l) => `<path class="${l.role}" d="M${l.points.map(([a, b]) => `${px(a)} ${py(b)}`).join('L')}"/>`;

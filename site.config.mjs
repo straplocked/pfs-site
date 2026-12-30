@@ -4,6 +4,10 @@ export default {
   shortName: 'PLUGIN SYNTHESIS', // wordmark in the header
   // The music behind the windows and its player. Off, because it is a simplified stand-in and not the plugins' own sound.
   demoSound: false,
+  // How the home page shows the measurements: 'set', 'push' or 'wall'.
+  proof: 'push',
+  // The headlines on the home page: 'tag', 'ribbon' or 'tape'.
+  head: 'ribbon',
   github: 'https://github.com/straplocked',
   // Set this once the address is known, e.g. 'https://example.com'. Used for link previews only.
   url: '',

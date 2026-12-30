@@ -33,7 +33,7 @@ const tests = {
     // an analog bell: H(s) = (s^2 + s A/Q + 1) / (s^2 + s / (A Q) + 1)
     const analog = (f) => bells.reduce((sum, [hz, g]) => { const a = 10 ** (g / 40), w = f / hz, r = 1 - w * w; return sum + 10 * Math.log10((r * r + (w * a / q) ** 2) / (r * r + (w / a / q) ** 2)); }, 0);
     const o = render(id, click(2, -12), settings), got = response(o.channels[0], at).map((v) => v + 12), want = at.map(analog), off = Math.max(...got.map((v, i) => Math.abs(v - want[i]))), low = Math.max(...got.map((v, i) => (at[i] <= 10000 ? Math.abs(v - want[i]) : 0)));
-    return { h: 'Analog shapes, up to the top', p: 'Five bells at a sample rate of 48 kHz. Many digital EQs squeeze the bell at 16 kHz. The gray line is the analog math, the blue line is the plugin.',
+    return { h: 'Analog shapes, up to the top', p: 'Five bells at a sample rate of 48 kHz. Many digital EQs squeeze the bell at 16 kHz. The gray line is the analog math, the colored line is the plugin.',
       chart: { x: HZ, y: { min: -12, max: 12, ticks: [[-12, '−12'], [-6, '−6'], [0, '0'], [6, '+6'], [12, '+12 dB']] }, lines: [line('Analog math', 'reference', at, want), line('Measured', 'measured', at, got)] },
       numbers: [[`${low.toFixed(2)} dB`, 'furthest off, up to 10 kHz'], [`${off.toFixed(2)} dB`, 'furthest off, up to 20 kHz'], [latency(o), 'latency in this mode'], bypass(id)] };
   },
@@ -52,7 +52,7 @@ const tests = {
     const ideal = (ratio) => xs.map((x) => (x > -30 ? -30 + (x + 30) / ratio : x)), two = curve(2), four = curve(4), wall = curve(100);
     const step = render(id, steady(2, (t) => (t < 1 ? -40 : -10)), { threshold: -30, knee: 0, ratio: 4, attack: 10 }).channels[0], end = db(step[95000]); let k = RATE; while (db(step[k]) > -10 + (end + 10) * 0.632) k++;
     const off = Math.max(...[[2, two], [4, four], [100, wall]].flatMap(([r, c]) => c.map((v, i) => Math.abs(v - ideal(r)[i]))));
-    return { h: 'The ratio is the ratio', p: 'Steady levels go in, and what comes out is plotted. The gray lines are the textbook, the blue ones are the plugin.',
+    return { h: 'The ratio is the ratio', p: 'Steady levels go in, and what comes out is plotted. The gray lines are the textbook, the colored ones are the plugin.',
       chart: { x: { ...steps(-60, 0, 10, 'dB in') }, y: steps(-60, 0, 10, 'dB out'), lines: [line('Textbook', 'reference', xs, ideal(2)), line('', 'reference', xs, ideal(4)), line('', 'reference', xs, ideal(100)), line('2:1', 'measured', xs, two), line('4:1', 'measured', xs, four), line('100:1', 'measured', xs, wall)] },
       numbers: [[`${off.toFixed(2)} dB`, 'furthest from the textbook'], [`${((k - RATE) / 48).toFixed(1)} ms`, 'attack, set to 10 ms'], bypass(id)] };
   },

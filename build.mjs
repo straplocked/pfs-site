@@ -26,7 +26,7 @@ function page({ file, title, description, search, image, accent, body }) {
 <meta property="og:image" content="${site.url}/media/${image}">
 <meta name="twitter:card" content="summary_large_image">` : '';
   writeFileSync(`dist/${file}`, `<!DOCTYPE html>
-<html lang="en">
+<html lang="en"${body.includes('class="hd"') ? ` data-head="${site.head}"` : ''}>
 <head>
 <meta charset="utf-8">
 <title>${esc(full)}</title>
@@ -42,7 +42,7 @@ ${og}
 <link rel="preload" href="fonts/barlow-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="look.css">
-${body.includes('class="browse"') ? '<link rel="stylesheet" href="browse.css">\n' : ''}</head>
+${body.includes('class="browse"') ? '<link rel="stylesheet" href="browse.css">\n<link rel="stylesheet" href="proof.css">\n' : ''}</head>
 <body class="${live ? 'live' : ''}"${accent ? ` style="--accent:${accent}"` : ''}>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
@@ -89,7 +89,7 @@ const deck = (list) => `<div class="browse">
 const hero = (list, title) => {
   const many = list.length > 1;
   const info = Object.fromEntries(list.map((p) => [p.window, { name: p.name, hint: p.hint, page: `${p.id}.html` }]));
-  return `<section class="hero${many ? '' : ' single'}" data-windows="${list.map((p) => p.window).join(' ')}">
+  return `<section class="hero${many ? '' : ' single'}"${many ? ' id="plugins"' : ''} data-windows="${list.map((p) => p.window).join(' ')}">
 <script type="application/json">${JSON.stringify(info).replace(/</g, '\\u003c')}</script>
 <div class="bar">${title}</div>
 <div class="stage"></div>
@@ -100,13 +100,16 @@ ${many ? deck(list) : ''}
 };
 const demoNote = !site.demoSound ? 'The windows you can move on this site are the plugins\' real interfaces, with the main controls working. They are silent. The graphs and meters react to a made-up song in a simplified way, so they show how a plugin works, not measured results.' : 'The windows you can play with on this site are the plugins\' real interfaces, with the main controls working. The songs are made by code and the sound is a simplified version for the browser, not the plugins\' exact sound.';
 
+// A headline on the home page with its small tag: src/proof.css.
+const hd = (tag, h) => `<div class="hd"><span class="snipe">${tag}</span><h2><span>${h}</span></h2></div>`;
+
 // Before/after clips from the real plugins: made by tools/clips, played by src/ab.js.
 const clips = existsSync('clips.json') ? JSON.parse(readFileSync('clips.json', 'utf8')) : {};
-const heard = (list, title, intro) => {
+const heard = (list, title, intro, tag) => {
   const some = list.filter((p) => clips[p.id]); if (!some.length) return '';
   const data = Object.fromEntries(some.map((p) => [p.id, { ...clips[p.id], name: p.name, accent: some.length > 1 ? p.accent : undefined }]));
   return `<section class="band ab" aria-label="${esc(title)}">${json(data)}
-<div class="abhead"><h2>${esc(title)}</h2><p>${esc(intro)}</p></div>
+<div class="abhead">${tag ? hd(tag, esc(title)) : `<h2>${esc(title)}</h2>`}<p>${esc(intro)}</p></div>
 ${some.length > 1 ? `<div class="abtabs">${some.map((p) => `<button type="button" data-id="${p.id}">${p.name.replace('Advanced ', '')}</button>`).join('')}</div>` : ''}
 <div class="abbox"><div class="abtop"><button type="button" class="btn go"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path class="tri" d="M6 4l14 8-14 8z"/><path class="sq" d="M5 5h14v14H5z"/></svg><span>Play</span></button><div class="switch" role="group" aria-label="What you hear"></div>${some.length > 1 ? '<a class="more" href="#plugins"></a>' : ''}</div>
 <canvas aria-hidden="true"></canvas>
@@ -133,45 +136,64 @@ const tour = (p) => `<section class="pin tour" style="--n:${p.tour.length}"><div
 <div class="view"><div class="frame">${media(p.hero, true)}</div></div>
 </div>${json(p.tour.map((s) => s.at))}</section>`;
 
+// Lines from the source of Advanced MB, the plugin that comes apart; they fly behind it.
+const flying = JSON.parse(readFileSync('code.json', 'utf8')).map(([, l]) => l);
+
+// The measurements on the home page, told in three ways until one is picked: src/proof.css, the scenes in src/scenes.js.
+const line = (id, name) => proof[id].chart.lines.find((l) => l.name === name && l.points.length > 2).points, by = (id) => plugins.find((p) => p.id === id), minus = (v) => String(v).replace('-', '−');
+const at16k = (name) => `+${line('advanced-eq', name).reduce((a, p) => (Math.abs(p[0] - 16000) < Math.abs(a[0] - 16000) ? p : a))[1].toFixed(2)} dB`, over = line('advanced-compressor', '4:1'), slope = (over.at(-1)[1] - over.at(-6)[1]) / (over.at(-1)[0] - over.at(-6)[0]);
+const num = (id, i) => proof[id].numbers[i][0], repeat = `<a href="${repo('pfs-site')}/tree/main/tools/measure">run the tests yourself</a>`;
+const SETGOT = [
+  { id: 'advanced-compressor', h: 'The ratio is the ratio', set: ['Ratio', '4:1'], got: `${(1 / slope).toFixed(2)}:1`, p: 'Go 10 dB over the threshold and 2.5 dB of it come out. At 2:1 and 100:1 the lines sit on the textbook too.' },
+  { id: 'advanced-eq', h: 'The top end stays analog', set: ['Analog bell at 16 kHz', at16k('Analog math')], got: at16k('Measured'), p: 'Digital EQs tend to squeeze a bell this high up. This one follows the analog math, and in this mode it adds no latency.' },
+  { id: 'advanced-limiter', h: 'The ceiling holds', set: ['Ceiling', '−1.0 dB'], got: `${num('advanced-limiter', 0).replace(' dBTP', '')} dBTP`, p: 'Pushed by up to 24 dB. The true peak, between the samples too, stops where you told it to.' },
+  { id: 'advanced-reverb', h: 'Two seconds means two seconds', set: ['Decay', '2.00 s'], got: num('advanced-reverb', 0).split(', ')[1], p: 'The tail falls by 60 dB in the time on the knob, so you can fit it to the song by numbers.' },
+  { id: 'advanced-delay', h: 'Every echo on time', set: ['Time', '250.0 ms'], got: '250.0 ms', p: 'Twelve echoes later it is still zero samples off the beat, and each one is exactly as loud as the feedback says.' },
+];
+const PUSH = [
+  { id: 'advanced-limiter', h: 'Way too loud', p: 'Turn a mix up by 24 dB into a ceiling of −1.', kind: 'peak', reads: ['Pushed by', 'True peak'], end: 'The mix never went over.' },
+  { id: 'advanced-deesser', h: 'From a whisper to a shout', p: 'The same voice, 40 dB apart. Nobody touches the threshold.', kind: 'ess', reads: ['Voice level', 'Change on every S'], end: 'Same S, same cut, at every level.' },
+  { id: 'advanced-eq', h: 'All the way up to 20 kHz', p: 'Five steep bells, checked against the analog math at every frequency.', kind: 'eq', reads: ['Frequency', 'Off by'], end: `Never more than ${num('advanced-eq', 1)} off.` },
+  { id: 'advanced-mb', h: 'Squash one band, hard', p: 'The low band gives up 12 dB. Does anything else move?', kind: 'mb', reads: ['Frequency', 'Change'], end: `Above 500 Hz: ${num('advanced-mb', 0)}, at most.` },
+];
+const WALL = { 'advanced-eq': [num('advanced-eq', 0), 'off the analog math, up to 10 kHz'], 'advanced-compressor': [num('advanced-compressor', 0), 'off the textbook ratio'], 'advanced-limiter': [num('advanced-limiter', 0), 'highest true peak, ceiling at −1'], 'advanced-mb': [num('advanced-mb', 0), 'spill into the bands above 500 Hz'], 'analog-synth': [num('analog-synth', 0), 'out of tune, over seven octaves'], 'advanced-reverb': [num('advanced-reverb', 0).split(', ')[1], 'of tail, with the knob at 2.00 s'], 'advanced-delay': [num('advanced-delay', 0), 'off the beat, after 12 echoes'], 'advanced-saturator': [num('advanced-saturator', 0), 'loudest alias at 8x'], 'advanced-gate': [num('advanced-gate', 0), 'where it opens, set to −30'], 'advanced-deesser': [num('advanced-deesser', 0), 'on every S, loud or quiet'] };
+const lead = (h, p) => `<div class="lead2">${hd('Measured', h)}<p>${p}</p></div>`;
+const setgot = `<section class="pin setgot" data-proof="set" style="--n:${SETGOT.length}"><div class="held">${lead('What you set is what you get', `A good plugin does what its knobs say. We dialed in a number, measured what came out, and put the two side by side. Don’t take our word for it: ${repeat}.`)}
+<div class="shows">${SETGOT.map((s) => `<div class="show" style="--c:${by(s.id).accent}"><div class="words"><p class="who">${by(s.id).name}</p><h3>${s.h}</h3>
+<div class="duo"><div><span>${s.set[0]}</span><b>${s.set[1]}</b></div><div class="got"><span>What came out</span><b>${s.got}</b><i aria-hidden="true">measuring</i></div></div><p>${s.p}</p></div>${chart(proof[s.id].chart, esc(s.h))}</div>`).join('')}</div></div></section>`;
+const push = `<section class="pin push" data-proof="push" style="--n:${PUSH.length}"><div class="held">${lead('We tried to break them', `Your scroll runs the test, and the readouts are what we measured. Don’t take our word for it: ${repeat}.`)}
+<div class="shows">${PUSH.map((s) => `<div class="show" data-kind="${s.kind}" style="--c:${by(s.id).accent}"><div class="words"><p class="who">${by(s.id).name}</p><h3>${s.h}</h3><p>${s.p}</p></div><div class="wide1">${chart(proof[s.id].chart, esc(s.h), [1240, 350])}</div><div class="slim1">${chart(proof[s.id].chart, esc(s.h))}</div>
+<div class="gauge"><div class="ladder" aria-hidden="true"></div><div class="duo"><div><span>${s.reads[0]}</span><b></b></div><div class="got"><span>${s.reads[1]}</span><b></b></div></div><p class="end">${s.end}</p></div></div>`).join('')}</div></div></section>`;
+const wall = `<section class="evidence" data-proof="wall">${lead('Good sound leaves evidence', `Ten plugins on the test bench. Press a number to see the trace it came from, or ${repeat}.`)}
+<div class="mods">${plugins.filter((p) => WALL[p.id]).map((p, i) => `<button type="button" aria-pressed="${!i}" style="--c:${p.accent}"><small>${p.name.replace('Advanced ', '')}</small><b>${WALL[p.id][0]}</b><span>${WALL[p.id][1]}</span></button>`).join('')}</div>
+<div class="shows">${plugins.filter((p) => WALL[p.id]).map((p, i) => { const m = proof[p.id]; return `<div class="show${i ? '' : ' on'}" style="--c:${p.accent}"><div class="words"><p class="who">${p.name}</p><h3>${esc(m.h)}</h3><p>${esc(m.p)}</p><p><a href="${p.id}.html#measured">All of its numbers</a></p></div>${chart(m.chart, esc(m.h))}</div>`; }).join('')}</div></section>`;
+const proofs = process.env.PREVIEW ? setgot + push + wall : { set: setgot, push, wall }[site.proof];
+
 const home = `${hero(playable, `<h1>${site.demoSound ? 'Open source plugins you can play right here' : 'Open source plugins. <span>Every knob, every line of code.</span>'}</h1>`)}
 
-${ride([
-  { w: 'eq', turn: 'eq', h: 'Your scroll is the automation', p: 'Keep going. You are opening up the EQ right now.' },
-  { w: 'comp', turn: 'comp', h: 'Now the compressor grabs on', p: 'Every bit you scroll pulls the threshold further down.' },
-  { w: 'limit', turn: 'limit', h: 'And the limiter makes it loud', p: 'More gain, and the peaks stay under the ceiling.' },
-])}
+${heard(plugins, 'Now hear them for real', 'The windows up there are silent on purpose. These clips went through the actual plugins. Pick one and flip the switch while it plays.', 'Real audio')}
 
-<section class="pin line" id="plugins"><div class="held">
-<div class="band head"><h2>All ${plugins.length} plugins</h2><p>For mixing, tuning and playing.</p><div class="run" aria-hidden="true"><i></i></div></div>
-<div class="lane"><div class="rack">
-${plugins.map(card).join('\n')}
-</div></div>
-</div></section>
-
-${heard(plugins, 'Hear what they really do', 'Pick a plugin and flip the switch while it plays.')}
-
-${measured(plugins.filter((p) => ['advanced-eq', 'advanced-compressor', 'advanced-limiter', 'advanced-saturator'].includes(p.id)))}
+${proofs}
 
 <section class="pin count"><div class="held field"><div class="pair even">
-<div><div class="bigdial" aria-hidden="true"><i></i></div><h2><b>${total}</b> presets to start from</h2>
+<div><div class="bigdial" aria-hidden="true"><i></i></div>${hd('Included', `<b>${total}</b> presets to start from`)}
 <p>The mixing plugins sort theirs by what is on the track: vocals, talk and comedy, drums, guitars, bass, synths, jams, buses and mastering. Save your own next to them, and drag a file onto a plugin to import more.</p></div>
 <ul class="bars">${[...plugins].sort((a, b) => b.presets - a.presets).map((p) => `<li><span>${p.name}</span><b>${p.presets}</b><i style="width:${(p.presets / most * 100).toFixed(1)}%;--accent:${p.accent}"></i></li>`).join('')}</ul>
 </div></div></section>
 
-<section class="pin apart"><div class="held">
-<div class="says"><h2>Open source, so look inside</h2>
+<section class="pin apart"><div class="held"><canvas class="fly" aria-hidden="true"></canvas>
+<div class="says">${hd('GPL-3.0', 'Open source, so look inside')}
 <p>Every plugin is under the GPL, version 3. The code, the tests and the build scripts are all public. If you pass on a changed version, you share its source too.</p>
 <ol class="parts"><li>The panel</li><li>The grid</li><li>The spectrum</li><li>The bands you drag</li><li>The knobs and buttons</li></ol>
 <p><a class="btn" href="${site.github}">See the code</a></p></div>
 <div class="rig" aria-hidden="true"></div>
-</div></section>
+</div>${json(flying)}</section>
 
-<section class="band field">
+<section class="band field take">
+${hd('In progress', 'What to expect today')}
 <div class="pair even">
-<div><h2>What to expect today</h2>
-<p>${status}</p>
-<p><a href="get.html">Formats, build steps and what has been tested</a></p></div>
-<div><h2>About the demos</h2><p>${demoNote}</p></div>
+<div><p>${status}</p><p><a class="btn" href="get.html">Formats, build steps and tests</a></p></div>
+<div><p>${demoNote}</p></div>
 </div>
 </section>`;
 
@@ -235,8 +257,10 @@ if (process.env.PREVIEW) { // the private preview is on a host that does not ser
   for (const f of readdirSync('dist/media/ab').filter((name) => name.endsWith('.flac'))) { execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', `dist/media/ab/${f}`, `dist/media/ab/${f.replace('.flac', '.wav')}`]); rmSync(`dist/media/ab/${f}`); }
   writeFileSync('dist/ab.js', readFileSync('dist/ab.js', 'utf8').replace('.flac`', '.wav`'));
 }
+// Only in the preview: compare the three ways to show the measurements.
+const compare = process.env.PREVIEW ? `<div class="compare"><style>.compare{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:900;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px;width:max-content;max-width:calc(100vw - 16px);padding:6px 10px;border:1px solid #46494d;border-radius:6px;background:#000;box-shadow:0 8px 30px #000;font:500 13px Barlow,sans-serif;color:#a9adb1}.compare div{display:flex;align-items:center;gap:4px}.compare button{min-height:36px;padding:0 10px;border:0;border-radius:4px;background:#1d1f21;color:#fff;font:inherit;cursor:pointer}.compare button[aria-pressed=true]{background:#fff;color:#000}[data-proof]:not(.shown){display:none!important}</style><div role="group" aria-label="Headlines">Headlines ${[['tag', 'Snipe'], ['ribbon', 'Ribbon'], ['tape', 'Tape']].map(([k, t]) => `<button type="button" data-h="${k}">${t}</button>`).join('')}</div><div role="group" aria-label="Measurements">Measurements ${[['set', 'Set and get'], ['push', 'Break it'], ['wall', 'Evidence']].map(([k, t]) => `<button type="button" data-n="${k}">${t}</button>`).join('')}</div><script>addEventListener('DOMContentLoaded',()=>{const all=(q)=>[...document.querySelectorAll(q)],b=all('[data-n]'),h=all('[data-h]'),s=all('[data-proof]'),r=document.documentElement,go=(k,j)=>{for(const x of b)x.setAttribute('aria-pressed',x.dataset.n===k);for(const x of s)x.classList.toggle('shown',x.dataset.proof===k);dispatchEvent(new Event('resize'));if(j)scrollTo({top:document.querySelector('.shown').getBoundingClientRect().top+scrollY-70,behavior:'instant'})},hd=(k)=>{r.dataset.head=k;for(const x of h)x.setAttribute('aria-pressed',x.dataset.h===k)};for(const x of b)x.onclick=()=>go(x.dataset.n,true);for(const x of h)x.onclick=()=>hd(x.dataset.h);go('${site.proof}');hd('${site.head}')})</script></div>` : '';
 page({ file: 'index.html', title: site.name, image: 'eq-clashes.png',
-  description: 'Open source audio plugins for mixing, tuning and playing: EQ, dynamics, reverb, delay, saturation, a synth and a vocal pitch editor. GPL licensed.', body: home });
+  description: 'Open source audio plugins for mixing, tuning and playing: EQ, dynamics, reverb, delay, saturation, a synth and a vocal pitch editor. GPL licensed.', body: home + compare });
 for (const p of plugins) {
   page({ file: `${p.id}.html`, title: p.name, description: p.line, image: p.hero.i, accent: p.accent, body: pluginBody(p) });
 }
