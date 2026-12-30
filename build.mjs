@@ -56,7 +56,7 @@ ${body}
 <footer class="band">
 <div><a class="word" href="index.html">${mark}<span>${esc(site.name)}</span></a>
 <p>Open source audio plugins, licensed under the GPL, version 3.</p></div>
-<ul>${plugins.map((p) => `<li><a href="${p.id}.html"${here(`${p.id}.html`)}>${p.name}</a></li>`).join('')}</ul>
+<ul class="twin" style="--rows:${Math.ceil(plugins.length / 2)}">${plugins.map((p) => `<li><a href="${p.id}.html"${here(`${p.id}.html`)}>${p.name}</a></li>`).join('')}</ul>
 <ul><li><a href="get.html">Get the plugins</a></li><li><a href="${site.github}">Source on GitHub</a></li><li><a href="${repo('pfs-site')}">Source of this site</a></li></ul>
 </footer>
 ${[...(live || body.includes('class="pin') ? ['sound', 'engine'] : []), ...(site.demoSound ? ['player'] : []), ...(live ? ['windows', 'windows2', 'hero'] : []), ...(body.includes('class="pin') ? ['scenes'] : []), ...(body.includes('class="band ab"') ? ['ab'] : []), ...(body.includes('class="chart"') ? ['proof'] : []), 'site'].map((f) => `<script src="${f}.js"></script>`).join('\n')}

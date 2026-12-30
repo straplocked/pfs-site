@@ -99,9 +99,10 @@ thead th{color:var(--fg-dim)}tbody th{font-weight:500}
 .links{padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:4px 22px}
 .links a,footer li a{display:inline-block;padding:8px 0}
 
-footer{display:grid;grid-template-columns:2fr 1fr 1fr;gap:32px;border-top:1px solid var(--grid)}
+footer{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:32px clamp(40px,7vw,104px);border-top:1px solid var(--grid)}
 footer p{margin-top:12px;color:var(--fg-dim)}
-footer ul{list-style:none;padding:0}
+footer ul{list-style:none;padding:0}.twin{display:grid;grid-template-rows:repeat(var(--rows),auto);grid-auto-flow:column;justify-content:start;column-gap:36px}
+@media(max-width:1180px){footer{grid-template-columns:auto minmax(0,1fr)}footer>div{grid-column:1/-1}}
 footer li a{text-decoration:none}footer li a:hover{text-decoration:underline}
 
 @media(max-width:860px){
