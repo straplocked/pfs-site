@@ -70,4 +70,4 @@ Nothing is published automatically. `.github/workflows/publish.yml` puts the sit
 
 ## License
 
-GPL-3.0, like the plugins. The fonts in `src/fonts` are under the SIL Open Font License, except Permanent Marker (Apache License 2.0); their license texts are next to them.
+GPL-3.0, like the plugins. The fonts in `src/fonts` are under the SIL Open Font License; their license texts are next to them.

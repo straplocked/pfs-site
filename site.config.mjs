@@ -6,8 +6,8 @@ export default {
   demoSound: false,
   // How the home page shows the measurements: 'set', 'push' or 'wall'.
   proof: 'push',
-  // The headlines on the home page: 'tag', 'ribbon' or 'tape'.
-  head: 'ribbon',
+  // The headlines on the home page: 'satin', 'plate' or 'strip'.
+  head: 'satin',
   github: 'https://github.com/straplocked',
   // Set this once the address is known, e.g. 'https://example.com'. Used for link previews only.
   url: '',

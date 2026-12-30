@@ -32,22 +32,24 @@
 /* code behind the window that comes apart */
 .fly{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;-webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.12) 0 32%,#000 52%);mask-image:linear-gradient(90deg,rgba(0,0,0,.12) 0 32%,#000 52%)}.apart .says,.apart .rig{position:relative;z-index:1}
 
-/* ---------- headlines: a tag, a ribbon or console tape (site.head) ---------- */
-@font-face{font-family:"Permanent Marker";src:url(fonts/permanent-marker.woff2) format("woff2");font-display:swap}
+/* ---------- headlines: three kinds of console label (site.head) ---------- */
 .hd{--hc:#3df07c;position:relative;width:fit-content}.setgot .hd,.push .hd,.evidence .hd{--hc:inherit}:is(.setgot,.push,.evidence){--hc:#7aff3a}.ab .hd{--hc:var(--accent,#ff9a3c)}.count .hd{--hc:#43e0ff}.take .hd{--hc:#ffc83a}
 .count .hd,.apart .hd{margin-bottom:18px}
 .hd h2,.count .hd h2,.apart .hd h2{font-size:clamp(1.9rem,3.4vw,3.3rem);line-height:1.06;letter-spacing:-.015em;text-wrap:balance}.count .hd b{min-width:0;color:inherit}
 .snipe{display:inline-block;color:#050607;background:var(--hc);white-space:nowrap;transition:background .4s}
-/* a snipe: a slanted sticker over the corner of the headline */
-[data-head=tag] .hd{padding-top:26px}[data-head=tag] .snipe{position:absolute;left:0;top:0;z-index:1;padding:7px 20px 7px 14px;font:600 15px/1 Barlow,sans-serif;transform:rotate(-3deg);transform-origin:0 100%;clip-path:polygon(0 0,100% 0,calc(100% - 10px) 50%,100% 100%,0 100%)}[data-head=tag] .hd h2{padding-top:10px}
-/* a ribbon that comes in from the edge of the screen */
-[data-head=ribbon] .hd{--out:max(5vw,16px,calc((100vw - 1240px)/2));display:flex;flex-direction:column-reverse;align-items:start;margin-left:calc(-1*var(--out));filter:drop-shadow(0 8px 14px rgba(0,0,0,.6))}
-[data-head=ribbon] .hd h2{color:#050607;font-weight:700;padding:.24em 1.25em .3em var(--out);background:linear-gradient(180deg,rgba(255,255,255,.28),transparent 16% 84%,rgba(0,0,0,.2)),var(--hc);clip-path:polygon(0 0,100% 0,calc(100% - .55em) 50%,100% 100%,0 100%);transition:background-color .4s}
-[data-head=ribbon] .snipe{margin:-1px 0 0 var(--out);padding:7px 14px 8px;font:600 14px/1 Barlow,sans-serif;color:var(--hc);background:#050607;border:1px solid color-mix(in srgb,var(--hc) 55%,#000);border-top:0;border-radius:0 0 4px 4px}
-/* tape on a mixing console, written on with a marker */
-[data-head=tape] .hd h2 span{display:inline;padding:.1em .5em .12em;color:#15120d;font:400 .92em/1.42 "Permanent Marker",cursive;letter-spacing:0;background:repeating-linear-gradient(91deg,rgba(120,100,60,.09) 0 2px,transparent 2px 7px),linear-gradient(180deg,#f3ecd9,#e2d8bf);-webkit-box-decoration-break:clone;box-decoration-break:clone;box-shadow:0 3px 8px rgba(0,0,0,.6)}
-[data-head=tape] .hd h2{transform:rotate(-1.1deg);transform-origin:0 50%}[data-head=tape] .hd{padding-top:8px}[data-head=tape] .count b{font:inherit}
-[data-head=tape] .snipe{position:relative;z-index:1;margin:0 0 -2px 6px;padding:5px 14px;font:400 16px/1.2 "Permanent Marker",cursive;transform:rotate(1.6deg)}
+/* satin: a printed label strip with a colored end */
+.hd h2 span{display:block}.hd .snipe{font:600 13px/1 Barlow,sans-serif;letter-spacing:.12em;text-transform:uppercase}
+[data-head=satin] .hd{padding:15px 34px 17px 38px;border-radius:2px;color:#0d0e10;background:linear-gradient(90deg,var(--hc) 14px,#0d0e10 14px 16px,transparent 16px),linear-gradient(100deg,rgba(255,255,255,.55),transparent 28% 62%,rgba(255,255,255,.4) 80%,transparent),linear-gradient(180deg,#f4f2ec,#e4e1d8 70%,#d3d0c6);box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 rgba(0,0,0,.25),0 1px 0 #000,0 10px 24px rgba(0,0,0,.65);transition:background .4s}
+[data-head=satin] .snipe{display:block;margin-bottom:9px;color:#55565a;background:none}
+[data-head=satin] .hd h2{color:inherit;font-weight:600;font-size:clamp(1.45rem,2.5vw,2.4rem);line-height:1.1;letter-spacing:.035em;text-transform:uppercase}
+/* plate: engraved into black metal, the letters filled with white, a colored lamp */
+[data-head=plate] .hd{padding:18px 54px 20px;border-radius:3px;background:radial-gradient(circle at 24px 50%,#8b8f93 0 2px,#4a4d50 3px 6px,#050505 7px,transparent 8px),radial-gradient(circle at calc(100% - 24px) 50%,#8b8f93 0 2px,#4a4d50 3px 6px,#050505 7px,transparent 8px),url(brushed.webp) 0 0/800px 240px,linear-gradient(180deg,#3b3e41,#25272a 55%,#191b1d);background-blend-mode:normal,normal,overlay,normal;box-shadow:inset 0 1px 0 rgba(255,255,255,.42),inset 0 -1px 0 #000,inset 1px 0 0 rgba(255,255,255,.12),0 0 0 1px #000,0 12px 26px rgba(0,0,0,.75)}
+[data-head=plate] .snipe{display:block;margin-bottom:11px;color:var(--hc);background:none}[data-head=plate] .snipe::before{content:"";display:inline-block;width:8px;height:8px;margin-right:10px;border-radius:50%;background:var(--hc);box-shadow:0 0 10px var(--hc);vertical-align:0}
+[data-head=plate] .hd h2{color:#f6f7f8;font:400 clamp(1.1rem,1.9vw,1.85rem)/1.3 Michroma,sans-serif;letter-spacing:0;text-shadow:0 -1px 0 #000,0 1px 0 rgba(255,255,255,.14)}
+/* strip: the lit channel display of a digital console */
+[data-head=strip] .hd{padding:7px;border-radius:6px;background:#050607;box-shadow:inset 0 0 0 1px #2c2f32,inset 0 2px 5px #000,0 1px 0 rgba(255,255,255,.12),0 0 38px color-mix(in srgb,var(--hc) 22%,transparent)}
+[data-head=strip] .snipe{display:block;padding:7px 15px 9px;color:var(--hc);background:none}
+[data-head=strip] .hd h2{padding:.36em .75em .42em .5em;border-radius:2px;color:#050607;font-weight:600;font-size:clamp(1.5rem,2.7vw,2.6rem);line-height:1.1;letter-spacing:0;background:linear-gradient(180deg,rgba(255,255,255,.3),transparent 45%,rgba(0,0,0,.12)),var(--hc);box-shadow:inset 0 0 22px rgba(255,255,255,.28);transition:background-color .4s}
 @media(max-width:860px){
   .fly{-webkit-mask-image:linear-gradient(rgba(0,0,0,.15) 40%,#000 60%);mask-image:linear-gradient(rgba(0,0,0,.15) 40%,#000 60%)}.setgot .show{grid-template-columns:minmax(0,1fr);align-content:start;gap:16px}.setgot .duo{margin-top:14px}.duo>div{padding:10px 12px 12px}.duo span{font-size:.85rem}.duo b{font-size:1.25rem}
   .push .show{grid-template:"w" auto "g" auto "c" minmax(0,1fr)/minmax(0,1fr);gap:12px}.chart .close{display:none}.wide1{display:none}.slim1{display:block;grid-area:c}.push .chart svg{max-height:36svh}.lead2 p{font-size:.98rem}
@@ -57,4 +59,5 @@
 @media(prefers-reduced-motion:reduce){.evidence .plot{animation:none!important}.got i{grid-area:2/1;align-self:center;font:500 1rem/1 "JetBrains Mono",monospace;color:color-mix(in srgb,var(--c) 50%,#667);transition:opacity .15s}.got b{grid-area:2/1}.landed .got i{opacity:0}
 .setgot .got b{clip-path:none}.push .end{opacity:1;transform:none}}
 
-@media(max-width:860px) and (max-height:700px){.count .bigdial{display:none}.push .chart svg{max-height:19svh}.push .hd h2{font-size:1.6rem}}
+@media(max-width:860px) and (max-height:700px){.count .bigdial{display:none}.push .chart svg{max-height:16svh}html .push .hd h2{font-size:1.15rem}html .push .snipe{display:none}}
+@media(max-width:480px){[data-head=plate] .hd{padding-inline:40px 38px;background-position:-8px 0,8px 0,0 0,0 0}[data-head=satin] .hd{padding-right:20px}}
