@@ -139,7 +139,7 @@ const tour = (p) => `<section class="pin tour" style="--n:${p.tour.length}"><div
 // Lines from the source of Advanced MB, the plugin that comes apart; they fly behind it.
 const flying = JSON.parse(readFileSync('code.json', 'utf8')).map(([, l]) => l);
 
-// The measurements on the home page: every plugin against its own settings. Told in two ways until one is picked (src/proof.css, src/scenes.js).
+// The measurements on the home page: every plugin against its own settings. Switched off for now (site.proof); the plugin pages have the charts.
 const line = (id, name) => proof[id].chart.lines.find((l) => l.name === name && l.points.length > 2).points, by = (id) => plugins.find((p) => p.id === id);
 const over = line('advanced-compressor', '4:1'), slope = (over.at(-1)[1] - over.at(-6)[1]) / (over.at(-1)[0] - over.at(-6)[0]);
 const num = (id, i) => proof[id].numbers[i][0], repeat = `<a href="${repo('pfs-site')}/tree/main/tools/measure">Run the tests yourself</a>`;
@@ -164,7 +164,7 @@ const setgot = `<section class="pin setgot" data-proof="set" style="--n:${SETGOT
 const push = `<section class="pin push" data-proof="push" style="--n:${PUSH.length}"><div class="held">${lead('We tried to break them', ['Every plugin is tested against its own knobs, not against other plugins or vintage gear.', 'We set the knob, then pushed the sound far past normal to see if it still holds. Your scroll does the pushing.'])}
 <div class="shows">${PUSH.map((s) => `<div class="show" data-kind="${s.kind}" style="--c:${by(s.id).accent}"><div class="words"><p class="who">${by(s.id).name}</p><h3>${s.h}</h3><p><strong>The setting: ${s.set}.</strong> ${s.p}</p></div><div class="wide1">${against(s.id, s.h, [1240, 350])}</div><div class="slim1">${against(s.id, s.h)}</div>
 <div class="gauge"><div class="ladder" aria-hidden="true"></div><div class="duo"><div><span>${s.reads[0]}</span><b></b></div><div class="got"><span>${s.reads[1]}</span><b></b></div></div><p class="end">${s.end}</p></div></div>`).join('')}</div></div></section>`;
-const proofs = process.env.PREVIEW ? setgot + push : { set: setgot, push }[site.proof];
+const proofs = { off: '', set: setgot, push }[site.proof];
 
 const home = `${hero(playable, `<h1>${site.demoSound ? 'Open source plugins you can play right here' : 'Open source plugins. <span>Every knob, every line of code.</span>'}</h1>`)}
 
@@ -180,7 +180,7 @@ ${proofs}
 
 <section class="pin apart"><div class="held"><canvas class="fly" aria-hidden="true"></canvas>
 <div class="says">${hd('GPL-3.0', 'Open source, so look inside')}
-<p>Every plugin is under the GPL, version 3. The code, the tests and the build scripts are all public. If you pass on a changed version, you share its source too.</p>
+<p>Every plugin is under the GPL, version 3. The code, the tests and the build scripts are all public. If you pass on a changed version, you share its source too. We measure what the plugins do as well: the charts are on their pages, and you can run the tests yourself.</p>
 <ol class="parts"><li>The panel</li><li>The grid</li><li>The spectrum</li><li>The bands you drag</li><li>The knobs and buttons</li></ol>
 <p><a class="btn" href="${site.github}">See the code</a></p></div>
 <div class="rig" aria-hidden="true"></div>
@@ -254,10 +254,8 @@ if (process.env.PREVIEW) { // the private preview is on a host that does not ser
   for (const f of readdirSync('dist/media/ab').filter((name) => name.endsWith('.flac'))) { execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', `dist/media/ab/${f}`, `dist/media/ab/${f.replace('.flac', '.wav')}`]); rmSync(`dist/media/ab/${f}`); }
   writeFileSync('dist/ab.js', readFileSync('dist/ab.js', 'utf8').replace('.flac`', '.wav`'));
 }
-// Only in the preview: compare the three ways to show the measurements.
-const compare = process.env.PREVIEW ? `<div class="compare"><style>.compare{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:900;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px;width:max-content;max-width:calc(100vw - 16px);padding:6px 10px;border:1px solid #46494d;border-radius:6px;background:#000;box-shadow:0 8px 30px #000;font:500 13px Barlow,sans-serif;color:#a9adb1}.compare div{display:flex;align-items:center;gap:4px}.compare button{min-height:36px;padding:0 10px;border:0;border-radius:4px;background:#1d1f21;color:#fff;font:inherit;cursor:pointer}.compare button[aria-pressed=true]{background:#fff;color:#000}[data-proof]:not(.shown){display:none!important}</style><div role="group" aria-label="Measurements">Measurements ${[['set', 'Knob vs result'], ['push', 'Stress test']].map(([k, t]) => `<button type="button" data-n="${k}">${t}</button>`).join('')}</div><script>addEventListener('DOMContentLoaded',()=>{const all=(q)=>[...document.querySelectorAll(q)],b=all('[data-n]'),s=all('[data-proof]'),go=(k,j)=>{for(const x of b)x.setAttribute('aria-pressed',x.dataset.n===k);for(const x of s)x.classList.toggle('shown',x.dataset.proof===k);dispatchEvent(new Event('resize'));if(j)scrollTo({top:document.querySelector('.shown').getBoundingClientRect().top+scrollY-70,behavior:'instant'})};for(const x of b)x.onclick=()=>go(x.dataset.n,true);go('${site.proof}')})</script></div>` : '';
 page({ file: 'index.html', title: site.name, image: 'eq-clashes.png',
-  description: 'Open source audio plugins for mixing, tuning and playing: EQ, dynamics, reverb, delay, saturation, a synth and a vocal pitch editor. GPL licensed.', body: home + compare });
+  description: 'Open source audio plugins for mixing, tuning and playing: EQ, dynamics, reverb, delay, saturation, a synth and a vocal pitch editor. GPL licensed.', body: home });
 for (const p of plugins) {
   page({ file: `${p.id}.html`, title: p.name, description: p.line, image: p.hero.i, accent: p.accent, body: pluginBody(p) });
 }
