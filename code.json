@@ -1,0 +1,338 @@
+[
+[
+"DynamicPhaseEQ.h",
+"return second.process (first.process (x, half), half);"
+],
+[
+"BandCompressorCore.cpp",
+"envelopeR.setAdaptive(params.adaptive);"
+],
+[
+"LinearPhaseCrossover.cpp",
+"cumHP.assign ((size_t) fftSize / 2 + 1, 1.0);"
+],
+[
+"DynamicPhaseEQ.h",
+"static constexpr int kNumSlopes = 6;"
+],
+[
+"LinearPhaseCrossover.cpp",
+"window[(size_t) kernelSize / 2] = 1.0f;"
+],
+[
+"MultibandEngine.cpp",
+"mixAmount.setCurrentAndTargetValue(mixAmount.getTargetValue());"
+],
+[
+"DynamicPhaseEQ.h",
+"const double v = (x - st.ic1) * b1;"
+],
+[
+"BandCompressorCore.cpp",
+"envelopeL.prepare(sampleRate);"
+],
+[
+"LinkwitzRileyFilter.cpp",
+"numAp = 1; apSections[0] = 1;"
+],
+[
+"BandCompressorCore.cpp",
+"float* gainsR = gainBuffers[1].data();"
+],
+[
+"MultibandEngine.cpp",
+"currentRateMultiplier = std::max(rateMultiplier, 1);"
+],
+[
+"MultibandEngine.cpp",
+"float* const* x = audio.getArrayOfWritePointers();"
+],
+[
+"BandManager.cpp",
+"set (slot, ParameterIDs::Band::hiSlope, static_cast<float> (left.rightSlope));"
+],
+[
+"BandManager.cpp",
+"regions.assign (list.begin(), list.begin() + n);"
+],
+[
+"BandCompressorCore.cpp",
+"float sampleGR = smoothedGRL;"
+],
+[
+"DynamicPhaseEQ.h",
+"const auto sec = (size_t) s;"
+],
+[
+"BandManager.cpp",
+"const double overlap = out[i - 1].hi - out[i].lo;"
+],
+[
+"MultibandEngine.cpp",
+"processMode == 0 ? &fadeDynamicEQ : nullptr);"
+],
+[
+"BandManager.cpp",
+"const auto& left = bands[static_cast<size_t> (leftBandPosition)];"
+],
+[
+"LinearPhaseCrossover.cpp",
+"auto& km = keyMagnitude[(size_t) key];"
+],
+[
+"BandManager.cpp",
+"slopeBefore = band.rightSlope;"
+],
+[
+"LinearPhaseCrossover.cpp",
+"channels = std::clamp (numChannels, 1, 2);"
+],
+[
+"LinkwitzRileyFilter.cpp",
+"double y = v + h1[(size_t) i];"
+],
+[
+"DynamicPhaseEQ.h",
+"const bool hasLo = lo > 0.0f;"
+],
+[
+"DynamicPhaseEQ.h",
+"db += 10.0f * std::log10 ((g * x + 1.0f) / (x / g + 1.0f));"
+],
+[
+"LinkwitzRileyFilter.cpp",
+"numAp = 1; apSections[0] = 0;"
+],
+[
+"BandManager.cpp",
+"const int count = static_cast<int> (bands.size());"
+],
+[
+"BandManager.cpp",
+"slopes[static_cast<size_t> (n - 1)] = slopeOnTheLeft;"
+],
+[
+"LinkwitzRileyFilter.cpp",
+"const auto idx = (size_t) apSections[(size_t) n];"
+],
+[
+"DynamicPhaseEQ.h",
+"const double half = std::sqrt (G);"
+],
+[
+"LinkwitzRileyFilter.cpp",
+"double v = (hp - h1[(size_t) i]) * s.G;"
+],
+[
+"DynamicPhaseEQ.h",
+"auto& bandStates = states[(size_t) stage][(size_t) region];"
+],
+[
+"MultibandEngine.cpp",
+"const float away = channel == 0 ? pan : -pan;"
+],
+[
+"BandCompressorCore.cpp",
+"midSide = params.usesMidSide();"
+],
+[
+"BandManager.cpp",
+"const auto& right = bands[static_cast<size_t> (leftBandPosition + 1)];"
+],
+[
+"LinearPhaseCrossover.cpp",
+"freqs[(size_t) i] = newFreqs[i];"
+],
+[
+"BandManager.cpp",
+"param->setValueNotifyingHost (normalised);"
+],
+[
+"DynamicPhaseEQ.h",
+"const double v2 = st.ic2 + a2[sec] * st.ic1 + a3[sec] * v3;"
+],
+[
+"MultibandEngine.cpp",
+"buf.setSize(currentChannels, currentBlockSize);"
+],
+[
+"BandCompressorCore.cpp",
+"float* gainsL = gainBuffers[0].data();"
+],
+[
+"LinkwitzRileyFilter.cpp",
+"proto[(size_t) numProto].q = s.second;"
+],
+[
+"DynamicPhaseEQ.h",
+"static constexpr int kMaxSections = 2;"
+],
+[
+"DynamicPhaseEQ.h",
+"auto& st = state[(size_t) s];"
+],
+[
+"MultibandEngine.cpp",
+"int& remaining = releaseSamples[(size_t) slot];"
+],
+[
+"LinkwitzRileyFilter.cpp",
+"s.k = s.a1 = s.a2 = s.a3 = 0.0;"
+],
+[
+"DynamicPhaseEQ.h",
+"const auto& edge = edgeFor (slope);"
+],
+[
+"MultibandEngine.cpp",
+"lookaheadBank.prepare(currentSampleRate, currentBlockSize, currentChannels);"
+],
+[
+"LinkwitzRileyFilter.cpp",
+"processSample (input[i], lpOutput[i], hpOutput[i]);"
+],
+[
+"LinkwitzRileyFilter.cpp",
+"s.a1 = 1.0 / (1.0 + g * (g + s.k));"
+],
+[
+"BandCompressorCore.cpp",
+"gainR = std::pow(gainR, mix);"
+],
+[
+"BandCompressorCore.cpp",
+"linkedDBR = levelDBR + linkFactor * (maxDB - levelDBR);"
+],
+[
+"LinkwitzRileyFilter.cpp",
+"double& ic2 = l2[(size_t) i];"
+],
+[
+"LinkwitzRileyFilter.cpp",
+"double y = v + l1[(size_t) i];"
+],
+[
+"BandCompressorCore.cpp",
+"float* leftData = buffer.getWritePointer(0);"
+],
+[
+"DynamicPhaseEQ.h",
+"const double w = above ? t * root : t / root;"
+],
+[
+"DynamicPhaseEQ.h",
+"const bool hasHi = hi > 0.0f;"
+],
+[
+"MultibandEngine.cpp",
+"f.prepare(currentSampleRate);"
+],
+[
+"LinearPhaseCrossover.cpp",
+"work[(size_t) b * 2] = km[(size_t) mb];"
+],
+[
+"LinearPhaseCrossover.cpp",
+"auto& S = spectra[(size_t) key];"
+],
+[
+"BandManager.cpp",
+"set (slot, ParameterIDs::Band::loSlope, static_cast<float> (left.rightSlope));"
+],
+[
+"LinearPhaseCrossover.cpp",
+"sampleRate = newSampleRate > 0.0 ? newSampleRate : 44100.0;"
+],
+[
+"LinearPhaseCrossover.cpp",
+"std::fill (inSpectrum.begin(), inSpectrum.end(), 0.0f);"
+],
+[
+"LinearPhaseCrossover.cpp",
+"const bool any = keyActive[(size_t) key];"
+],
+[
+"BandManager.cpp",
+"band.leftFreqHz = std::max (band.leftFreqHz, cursor);"
+],
+[
+"MultibandEngine.cpp",
+"auto& dst = pass == 0 ? lookaheadRegionBuffers : regionBuffers;"
+],
+[
+"BandManager.cpp",
+"std::swap (band.leftFreqHz, band.rightFreqHz);"
+],
+[
+"BandManager.cpp",
+"auto* param = apvtsPtr->getParameter (ParameterIDs::bandParam (slot, suffix));"
+],
+[
+"BandManager.cpp",
+"const auto& p = slots[static_cast<size_t> (i)];"
+],
+[
+"LinkwitzRileyFilter.cpp",
+"double v = (x - st.s1[idx]) * s.G;"
+],
+[
+"BandCompressorCore.cpp",
+"float grR = gainComputer.computeGainChange(linkedDBR);"
+],
+[
+"MultibandEngine.cpp",
+"return std::clamp(la, 0, lookaheadSamples);"
+],
+[
+"MultibandEngine.cpp",
+"wetOut.clear(ch, 0, numSamples);"
+],
+[
+"BandCompressorCore.cpp",
+"const float f = useFocus ? focus.getNextValue() : 0.0f;"
+],
+[
+"MultibandEngine.cpp",
+"topologyChanged = newMap[(size_t) i] != currentRegionSlotMap[(size_t) i];"
+],
+[
+"LinkwitzRileyFilter.cpp",
+"auto& l2 = lpS2[(size_t) r];"
+],
+[
+"BandCompressorCore.cpp",
+"const float x = enabledMix.getNextValue();"
+],
+[
+"LinkwitzRileyFilter.cpp",
+"setProto ({ { true, 0.5 } });"
+],
+[
+"BandCompressorCore.cpp",
+"gainL = std::pow(gainL, mix);"
+],
+[
+"LinearPhaseCrossover.cpp",
+"changed = newMap[(size_t) r] != slotMap[(size_t) r];"
+],
+[
+"BandCompressorCore.cpp",
+"envelopeR.setAttackMs(params.attackMs);"
+],
+[
+"LinearPhaseCrossover.cpp",
+"const double fc = std::max (1.0, (double) freqs[(size_t) r]);"
+],
+[
+"MultibandEngine.cpp",
+"const auto end = currentRegionSlotMap.begin() + numRegions;"
+],
+[
+"LinearPhaseCrossover.cpp",
+"const auto n2 = (size_t) fftSize * 2;"
+],
+[
+"LinearPhaseCrossover.cpp",
+"static constexpr double exponents[] = { 1.0, 2.0, 3.0, 4.0, 6.0, 8.0 };"
+]
+]

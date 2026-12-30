@@ -1,0 +1,27 @@
+/* Under the carousel: a rack panel from edge to edge, where the plugins are browsed like the presets of a synth. */
+.browse{--c:#7aff3a;--lit:color-mix(in srgb,var(--c) 82%,#fff);position:relative;z-index:200;display:grid;grid-template:"m s x r" 48px "t t t t" auto/auto minmax(0,1fr) auto auto;gap:6px 8px;padding:16px max(56px,calc((100vw - 1040px)/2)) 6px;background:var(--metal);background-blend-mode:overlay,normal;border-top:1px solid #000;box-shadow:inset 0 1px 0 rgba(255,255,255,.26),inset 0 -1px 0 #000,0 -14px 34px rgba(0,0,0,.55)}
+.browse::before,.browse::after{content:"";position:absolute;top:50%;width:18px;height:18px;margin-top:-9px;background:url(screw.svg)}.browse::before{left:14px}.browse::after{right:14px;transform:rotate(50deg)}
+.hero:has(.browse){padding-bottom:0;min-height:560px}
+.cap{display:flex;align-items:center;justify-content:center;min-width:0;min-height:44px;padding:0 12px;border:1px solid #000;border-radius:4px;background:var(--key);color:#f1f2f3;box-shadow:var(--key-shadow);font:600 14px/1 Barlow,system-ui,sans-serif;text-decoration:none;white-space:nowrap;cursor:pointer}
+.cap:hover{filter:brightness(1.35);color:#fff}.cap:active{transform:translateY(1px);box-shadow:inset 0 2px 5px rgba(0,0,0,.7)}.cap:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.cap svg{width:20px;height:20px;fill:currentColor}
+.moves{display:contents}.browse :is(.prev,.next){grid-area:m;width:52px}.browse .next{margin-left:60px}.browse .prev{margin-right:60px}.browse .more{grid-area:x;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 88%,#fff),var(--c) 45%,color-mix(in srgb,var(--c) 78%,#000));color:#050607;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 1px 0 rgba(255,255,255,.16),0 0 18px color-mix(in srgb,var(--c) 28%,transparent)}.browse .more:hover{color:#050607;filter:brightness(1.12)}.browse .reset{grid-area:r;text-transform:uppercase;letter-spacing:.04em}
+/* the display, lit in the colour of the plugin */
+.screen{grid-area:s;overflow:hidden;min-width:0;border-radius:4px;border:1px solid #000;background:repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 1px,transparent 1px 3px),radial-gradient(ellipse at 50% 0,color-mix(in srgb,var(--c) 17%,#05080a),color-mix(in srgb,var(--c) 6%,#030506) 75%);box-shadow:inset 0 3px 12px #000,0 1px 0 rgba(255,255,255,.18);color:var(--lit)}
+.load{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:14px;align-items:center;height:100%;padding:0 16px}
+.load>*{margin:0;min-width:0;font-family:"JetBrains Mono",monospace;letter-spacing:0}
+.num{font-weight:700;opacity:.62}.screen h2{font:700 1.25rem/1.2 "JetBrains Mono",monospace;white-space:nowrap;text-shadow:0 0 12px color-mix(in srgb,var(--c) 60%,transparent)}
+.hint{font-size:13px;line-height:1.35;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:color-mix(in srgb,var(--c) 45%,#e9edf0)}
+.load.in h2{animation:load .38s steps(14)}.load.in p{animation:load .5s steps(20) .06s backwards}@keyframes load{from{clip-path:inset(-9px 100% -9px 0)}to{clip-path:inset(-9px 0 -9px 0)}}
+.tabs{grid-area:t;display:flex;justify-content:center}
+.tab{flex:none;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 11px;border:0;border-radius:4px;background:none;color:var(--dim);font:500 14px/1 Barlow,system-ui,sans-serif;white-space:nowrap;cursor:pointer}.tab:hover,.tab[aria-current=true]{color:#fff}.tab:focus-visible{outline:2px solid #fff;outline-offset:-2px}
+.tab::before{content:"";width:6px;height:6px;border-radius:50%;background:#030404;box-shadow:0 1px 0 rgba(255,255,255,.2)}.tab[aria-current=true]::before{background:var(--c);box-shadow:0 0 9px 1px var(--c)}
+@media(max-width:1000px){
+  .browse{grid-template:"s" auto "m" auto "t" auto/minmax(0,1fr);gap:8px;margin-top:10px;padding:12px 12px 4px}.browse::before,.browse::after{display:none}
+  .moves{grid-area:m;display:flex;gap:6px;padding-right:72px}.browse :is(.prev,.next){flex:none;margin:0}.browse .more{flex:1}.browse .reset{grid-area:m;justify-self:end;width:64px}
+  .load{grid-template:"n h" auto "p p" auto/auto minmax(0,1fr);gap:2px 10px;min-height:62px;padding:8px 14px;align-content:center}.hint{grid-area:p;text-align:left}
+  .tabs{justify-content:start;overflow-x:auto;scrollbar-width:none;margin:0 -12px;padding:0 6px}
+}
+@media(min-width:760px) and (max-width:1000px){.tabs{justify-content:safe center}}
+@media(prefers-reduced-motion:reduce){.load.in>*{animation:none!important}}
+@media(max-width:380px){.cap{padding:0 6px;font-size:13px}.browse :is(.prev,.next){width:44px}}
