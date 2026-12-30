@@ -1,5 +1,6 @@
 // Builds the static site into dist/. No dependencies: node build.mjs
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { chart } from './chart.mjs';
 import site from './site.config.mjs';
 import plugins from './plugins.mjs';
@@ -224,6 +225,10 @@ ${code(eq.build)}
 rmSync('dist', { recursive: true, force: true });
 mkdirSync('dist');
 cpSync('src', 'dist', { recursive: true });
+if (process.env.PREVIEW) { // the private preview is on a host that does not serve FLAC, so it gets the same sound as WAV (needs ffmpeg)
+  for (const f of readdirSync('dist/media/ab').filter((name) => name.endsWith('.flac'))) { execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', `dist/media/ab/${f}`, `dist/media/ab/${f.replace('.flac', '.wav')}`]); rmSync(`dist/media/ab/${f}`); }
+  writeFileSync('dist/ab.js', readFileSync('dist/ab.js', 'utf8').replace('.flac`', '.wav`'));
+}
 page({ file: 'index.html', title: site.name, image: 'eq-clashes.png',
   description: 'Open source audio plugins for mixing, tuning and playing: EQ, dynamics, reverb, delay, saturation, a synth and a vocal pitch editor. GPL licensed.', body: home });
 for (const p of plugins) {
