@@ -12,7 +12,7 @@ const amp = (a, d, s, r, velocity) => env('ampEnv', Math.max(0.001, 0.7 * a), Ma
 export const clips = {
   'advanced-eq': {
     source: mix, from: 'Drums, bass, electric piano and guitar, with a blanket over them',
-    dull: true, listen: 'The low mids clear up and the cymbals come back.',
+    dull: true, units: { Gain: ' dB' }, listen: 'The low mids clear up and the cymbals come back.',
     settings: {
       band_00_active: 1, band_00_type: 3, band_00_freq: 32, band_00_slope_db: 12,
       band_01_active: 1, band_01_type: 0, band_01_freq: 290, band_01_gain: -5.5, band_01_q: 0.9,

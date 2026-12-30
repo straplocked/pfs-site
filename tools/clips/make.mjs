@@ -31,6 +31,14 @@ function save(name, sound, gain) {
 }
 
 const tidy = (text) => text.replace(/^-?\d+\.\d{3,}$/, (t) => String(+(+t).toFixed(2))).replace(/(\.\d*?)0+(?=\D|$)/, '$1').replace(/\.(?=\D|$)/, '').replace(/^-/, '−');
+// The settings that differ from the defaults, as the plugin writes them. With several bands: one entry per band.
+const listed = (all, units = {}) => {
+  const plain = all.filter(([name]) => !/^Band \d+ (Used|Active)$/.test(name)), withUnit = (name, text) => tidy(text) + (/^[-\d.]+$/.test(text) ? units[name] || '' : '');
+  if (new Set(plain.map(([name]) => name.match(/^Band \d+/)?.[0]).filter(Boolean)).size < 2) return plain.map(([name, text]) => [name.replace(/^Band 1 /, ''), withUnit(name.replace(/^Band 1 /, ''), text)]);
+  const bands = {};
+  for (const [name, text] of plain) { const [, band, what] = name.match(/^(Band \d+) (.*)/) || [0, name, '']; (bands[band] ||= []).push(what === 'Q' ? `Q ${tidy(text)}` : (what === 'Gain' && +text > 0 ? '+' : '') + withUnit(what, text)); }
+  return Object.entries(bands).map(([band, parts]) => [band, parts.join(', ')]);
+};
 
 mkdirSync('src/media/ab', { recursive: true });
 const data = existsSync('clips.json') ? JSON.parse(readFileSync('clips.json', 'utf8')) : {};
@@ -43,7 +51,7 @@ for (const [id, clip] of Object.entries(clips)) {
   const level = Math.min(-16, ...takes.map((t) => t.lufs - t.peak - 1)); // as loud as fits under -1 dBTP, the same for all
   data[id] = {
     from: clip.from, listen: clip.listen, lufs: +level.toFixed(1), rate: RATE,
-    settings: takes.at(-1).report && !clip.patches ? Object.values(takes.at(-1).report.settings).map(([name, text]) => [name.replace(/^Band 1 (?!Freq|Gain|Q)/, ''), text]).filter(([name]) => name !== 'Used').map(([name, text]) => [name, tidy(text) + (/^[-\d.]+$/.test(text) ? clip.units?.[name] || '' : '')]) : [],
+    settings: takes.at(-1).report && !clip.patches ? listed(Object.values(takes.at(-1).report.settings), clip.units) : [],
     takes: takes.map((t) => ({ key: t.key, label: t.label, was: t.lufs, peaks: save(`${id}-${t.key}`, t.sound, level - t.lufs) })),
   };
   console.log(id, takes.map((t) => `${t.key}: ${t.lufs} LUFS, peak ${t.peak}`).join(' | '), `-> ${level.toFixed(1)}`);
