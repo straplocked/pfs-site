@@ -212,8 +212,10 @@ const power = (id, x, y, w, h) => ({ label: 'Bypass', x, y, w, h, on: () => !st.
     demo(t) { st.cut = 900 * 2 ** (1.6 * Math.sin(t * 0.7)); },
   });
 }
+// what the windows in windows2.js need from here
+E.kit = { rgba, mixc, px, body, bold, mono, text, dot, vline, hline, rr, fix, hzT, msT, dbT, skew, Spec, meter, pair, METER, plug, K, head, power, on, L, LIME, BG, GRID, GRID2, AXIS, BRIGHT, DIM, RED };
 E.IDS = ['eq', 'comp', 'mb', 'limit', 'tune', 'synth'];
-E.zero = (k) => { const b = D.defaults(); if (k === 'tune') { st.tune = 1; st.notes?.forEach((n) => { n.user = 0; }); } else if (k === 'synth') { st.cut = b.cut; st.res = b.res; Object.assign(st.syn, b.syn); E.played = false; } else { const go = (a, x) => { for (const q in x) if (typeof x[q] === 'object') go(a[q], x[q]); else a[q] = x[q]; }; go(st[k], b[k]); st.on[k] = 1; } };
+E.zero = (k) => { const b = { ...D.defaults(), ...JSON.parse(JSON.stringify(E.more || {})) }; if (k === 'tune') { st.tune = 1; st.notes?.forEach((n) => { n.user = 0; }); } else if (k === 'synth') { st.cut = b.cut; st.res = b.res; Object.assign(st.syn, b.syn); E.played = false; } else { const go = (a, x) => { for (const q in x) if (typeof x[q] === 'object') go(a[q], x[q]); else a[q] = x[q]; }; go(st[k], b[k]); st.on[k] = 1; } };
 
 // ---- a window on the page: the skin, the live drawing over it, and what can be grabbed ----
 E.window = (host, id, { quality = 2, layers = null, use = () => {} } = {}) => {

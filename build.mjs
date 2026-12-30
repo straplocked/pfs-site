@@ -59,7 +59,7 @@ ${body}
 <ul>${plugins.map((p) => `<li><a href="${p.id}.html"${here(`${p.id}.html`)}>${p.name}</a></li>`).join('')}</ul>
 <ul><li><a href="get.html">Get the plugins</a></li><li><a href="${site.github}">Source on GitHub</a></li><li><a href="${repo('pfs-site')}">Source of this site</a></li></ul>
 </footer>
-${[...(live || body.includes('class="pin') ? ['sound', 'engine'] : []), ...(site.demoSound ? ['player'] : []), ...(live ? ['windows', 'hero'] : []), ...(body.includes('class="pin') ? ['scenes'] : []), ...(body.includes('class="band ab"') ? ['ab'] : []), ...(body.includes('class="chart"') ? ['proof'] : []), 'site'].map((f) => `<script src="${f}.js"></script>`).join('\n')}
+${[...(live || body.includes('class="pin') ? ['sound', 'engine'] : []), ...(site.demoSound ? ['player'] : []), ...(live ? ['windows', 'windows2', 'hero'] : []), ...(body.includes('class="pin') ? ['scenes'] : []), ...(body.includes('class="band ab"') ? ['ab'] : []), ...(body.includes('class="chart"') ? ['proof'] : []), 'site'].map((f) => `<script src="${f}.js"></script>`).join('\n')}
 </body>
 </html>
 `);
@@ -170,10 +170,9 @@ ${measured(plugins.filter((p) => ['advanced-eq', 'advanced-compressor', 'advance
 
 const pluginBody = (p) => `${p.window
   ? hero([p], `<div><h1>${p.name}</h1><p>${esc(p.line)}</p></div>`)
-  : `<section class="band plain"><h1>${p.name}</h1><p class="lead">${esc(p.line)}</p></section>
-${tour(p)}`}
+  : `<section class="band plain"><h1>${p.name}</h1><p class="lead">${esc(p.line)}</p></section>`}
 <section class="band"><div class="under"><p class="lead">${esc(p.intro)}</p><p><a class="btn" href="${repo(p.id)}">Source code</a></p></div></section>
-${p.ride ? ride(p.ride.map((s) => ({ ...s, w: p.window }))) : ''}
+${p.ride ? ride(p.ride.map((s) => ({ ...s, w: p.window }))) : ''}${p.tour ? tour(p) : ''}
 ${heard([p], clips[p.id]?.settings.length ? 'Before and after' : 'Hear it', clips[p.id]?.settings.length ? 'Flip the switch while it plays.' : 'Three of its sounds, straight from the plugin.')}
 ${p.sections.length ? `<section class="pin feats"><div class="held">${p.sections.map((s) => `<div class="pair feature"><div><h2>${esc(s.h)}</h2><p>${esc(s.p)}</p></div>${media(s.m)}</div>`).join('\n')}</div></section>` : ''}
 ${measured([p])}

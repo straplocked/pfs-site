@@ -10,7 +10,7 @@ const pin = (el, draw) => { if (!el) return; const q = { el, box: el.firstElemen
 const where = (q) => { const r = q.el.getBoundingClientRect(), top = q.top ||= parseFloat(getComputedStyle(q.box).top) || 0; return clamp((top - r.top) / max(1, r.height - q.box.offsetHeight), 0, 1); };
 
 // ---- the controls belong to the carousel; a scene borrows them and puts them back ----
-const PARTS = ['eq', 'comp', 'mb', 'limit', 'on', 'syn'], LONE = ['cut', 'res', 'tune'], copy = (v) => JSON.parse(JSON.stringify(v)), give = (a, b) => { for (const k in b) if (b[k] && typeof b[k] === 'object') give(a[k], b[k]); else a[k] = b[k]; }; let kept = null;
+const PARTS = ['eq', 'comp', 'mb', 'limit', 'on', 'syn', ...Object.keys(E.more || {})], LONE = ['cut', 'res', 'tune'], copy = (v) => JSON.parse(JSON.stringify(v)), give = (a, b) => { for (const k in b) if (b[k] && typeof b[k] === 'object') give(a[k], b[k]); else a[k] = b[k]; }; let kept = null;
 const borrow = (id) => { if (E.scene === id) return; if (!E.scene) { kept = {}; for (const k of PARTS) kept[k] = copy(st[k]); for (const k of LONE) kept[k] = st[k]; kept.notes = st.notes; kept.moved = st.notes?.map((n) => n.user); } else { for (const k of PARTS) give(st[k], kept[k]); for (const k of LONE) st[k] = kept[k]; if (st.notes === kept.notes) st.notes?.forEach((n, i) => { n.user = kept.moved[i]; }); } E.scene = id; if (id) { for (const k of E.IDS) E.zero(k); if (id === 'ride') E.real[rider].start?.(); st.synth = 0; st.vox = E.song.voice; st.mix.fill(1); E.auto = []; E.held.clear(); } E.touch(); };
 const holds = (q) => { const r = q.el.getBoundingClientRect(); return r.top < innerHeight * 0.35 && r.bottom > innerHeight * 0.5; };
 

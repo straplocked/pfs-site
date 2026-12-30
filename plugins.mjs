@@ -1,6 +1,6 @@
 // Everything the site says about each plugin. Checked against the plugin repos on 2026-12-28.
 // Media names refer to src/media; { v } is a video (.mp4 with a .jpg poster), { i } an image.
-// `window` is the playable window in src/windows.js, if there is one; `hint` says what to try in it.
+// `window` is the playable window in src/windows.js or src/windows2.js, if there is one; `hint` says what to try in it.
 const cmake = (repo) => `git clone --recursive https://github.com/straplocked/${repo}.git
 cd ${repo}
 cmake -B build -DCMAKE_BUILD_TYPE=Release
@@ -173,7 +173,7 @@ export default [
     formats: { VST3: 1, AU: 1, CLAP: 0, Standalone: 1 }, build: cmake('in-key'),
   },
   {
-    id: 'advanced-reverb', name: 'Advanced Reverb', kind: 'Reverb', accent: '#b07cff', presets: 63,
+    id: 'advanced-reverb', window: 'reverb', hint: 'Drag the dots on the decay curve', name: 'Advanced Reverb', kind: 'Reverb', accent: '#b07cff', presets: 63,
     line: 'Twelve reverbs in one, from a small room to a choir that sings your tail.',
     intro: 'Pick a type and see its tail as a landscape, each ridge a moment further back. Freeze it and play over it, or turn it backwards.',
     card: { i: 'reverb.webp', w: 2000, h: 1320, alt: 'Advanced Reverb with the shimmer and its tail drawn as a landscape' },
@@ -199,7 +199,7 @@ export default [
     formats: { VST3: 1, AU: 1, CLAP: 1, Standalone: 1 }, build: cmake('advanced-reverb'),
   },
   {
-    id: 'advanced-delay', name: 'Advanced Delay', kind: 'Delay', accent: '#ff6ab0', presets: 50,
+    id: 'advanced-delay', window: 'delay', hint: 'Drag the echoes, then press Freeze', name: 'Advanced Delay', kind: 'Delay', accent: '#ff6ab0', presets: 50,
     line: 'Ping pong, tape and reverse echoes, and a freeze that turns tails into new parts.',
     intro: 'The top shows every echo in time, left and right. Below it are the last seconds of echoes, ready to hold, flip and drag onto a track.',
     card: { i: 'delay.webp', w: 1920, h: 1280, alt: 'Advanced Delay with its echoes in time and the recent tail below' },
@@ -224,7 +224,7 @@ export default [
     formats: { VST3: 1, AU: 1, CLAP: 1, Standalone: 1 }, build: cmake('advanced-delay'),
   },
   {
-    id: 'advanced-saturator', name: 'Advanced Saturator', kind: 'Saturation', accent: '#ff9a3c', presets: 71,
+    id: 'advanced-saturator', window: 'sat', hint: 'Turn up the Drive, then hit SLAM', name: 'Advanced Saturator', kind: 'Saturation', accent: '#ff9a3c', presets: 71,
     line: 'Warmth, grit and outright destruction, with 28 styles on up to six bands.',
     intro: 'One big Drive knob when that is all you want. Split the sound and connect modulation when it is not. The display shows the curve and the harmonics of the style you picked.',
     card: { i: 'saturator.webp', w: 2240, h: 1400, alt: 'Advanced Saturator with three bands, a tube style and its modulation' },
@@ -249,8 +249,8 @@ export default [
     formats: { VST3: 1, AU: 1, CLAP: 1, Standalone: 1 }, build: cmake('advanced-saturator'),
   },
   {
-    id: 'advanced-gate', name: 'Advanced Gate', kind: 'Gate and expander', accent: '#3ab8ff', presets: 45,
-    line: 'Keeps bleed and noise out of a track, shapes drums, or ducks one track under another.',
+    id: 'advanced-gate', window: 'gate', hint: 'Move the threshold line', name: 'Advanced Gate', kind: 'Gate and expander', accent: '#3ab8ff', presets: 45,
+    line: 'Stops bleed and noise, shapes drums, ducks one track under another.',
     intro: 'You see what goes in, what comes out, and the two lines where the gate opens and closes. Drag them.',
     card: { i: 'gate.webp', w: 1920, h: 1240, alt: 'Advanced Gate on a snare microphone, with the bleed shown dark' },
     hero: { i: 'gate.webp', w: 1920, h: 1240, alt: 'Advanced Gate on a snare microphone, with the bleed shown dark' },
@@ -274,7 +274,7 @@ export default [
     formats: { VST3: 1, AU: 1, CLAP: 1, Standalone: 1 }, build: cmake('advanced-gate'),
   },
   {
-    id: 'advanced-deesser', name: 'Advanced De-Esser', kind: 'De-esser', accent: '#2fd6c8', presets: 34,
+    id: 'advanced-deesser', window: 'deess', hint: 'Turn up the Range, move the two teal lines', name: 'Advanced De-Esser', kind: 'De-esser', accent: '#2fd6c8', presets: 34,
     line: 'Turns down sharp S sounds and harsh highs without dulling the rest.',
     intro: 'Teal is what gets taken away, green is what comes out. The default settings suit most voices.',
     card: { i: 'deesser.webp', w: 2112, h: 1360, alt: 'Advanced De-Esser showing what it takes out of a voice' },
