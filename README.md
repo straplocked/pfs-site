@@ -20,6 +20,7 @@ python3 -m http.server -d dist 8000     # look at it on http://localhost:8000
 | Home page, "Get the plugins" page, header and footer | `build.mjs` |
 | The stage at the top: the wraparound carousel, or one window on a plugin's page | `src/hero.js` |
 | The playable plugin windows: what is redrawn and which controls work | `src/windows.js`, `src/windows2.js` |
+| The browser under the carousel, in three looks (`nav` in `site.config.mjs` picks one) | `src/browse.css` |
 | Pictures of the plugin interfaces behind the live parts, at twice the size | `src/ui` |
 | The four songs, and the effects and synth behind the windows | `src/sound.js` |
 | Sound on and off, the clock, the big knobs on phones | `src/engine.js` |

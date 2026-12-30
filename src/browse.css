@@ -1,0 +1,57 @@
+/* Under the carousel: the plugins as the presets of a synth. Three looks on one markup: strip (slim), keys (hardware), browser (software). */
+.browse{--c:#7aff3a;--lit:color-mix(in srgb,var(--c) 82%,#fff);position:relative;z-index:200;display:grid;align-items:stretch;margin:0 auto;width:min(1240px,100% - 32px)}
+.browse i{font-style:normal}
+.cap{display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;min-height:44px;padding:0 12px;border:1px solid #000;border-radius:4px;background:var(--key);color:#f1f2f3;box-shadow:var(--key-shadow);font:600 14px/1 Barlow,system-ui,sans-serif;text-decoration:none;white-space:nowrap;cursor:pointer}
+.cap:hover{filter:brightness(1.35);color:#fff}.cap:active{transform:translateY(1px);box-shadow:inset 0 2px 5px rgba(0,0,0,.7)}.cap:focus-visible,.banks button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.cap svg{width:20px;height:20px;fill:currentColor}
+.moves{display:flex;gap:6px}.moves .prev,.moves .next{flex:none;width:52px}.moves .more{flex:1}
+.reset{text-transform:uppercase;letter-spacing:.04em}
+/* the display, lit in the colour of the plugin */
+.screen{position:relative;overflow:hidden;min-width:0;border-radius:4px;border:1px solid #000;background:repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 1px,transparent 1px 3px),radial-gradient(ellipse at 50% 0,color-mix(in srgb,var(--c) 17%,#05080a),color-mix(in srgb,var(--c) 6%,#030506) 75%);box-shadow:inset 0 3px 12px #000,0 1px 0 rgba(255,255,255,.18);color:var(--lit);transition:background .4s}
+.load{display:grid;height:100%;align-items:center}.load>*{margin:0;min-width:0}
+.screen .num,.screen h2,.screen p{font-family:"JetBrains Mono",monospace;letter-spacing:0}
+.screen .num{font-weight:700;opacity:.62}.screen h2{font-weight:700;font-size:1.25rem;line-height:1.2;white-space:nowrap;text-shadow:0 0 12px color-mix(in srgb,var(--c) 60%,transparent)}
+.screen p{font-size:13px;line-height:1.35;color:color-mix(in srgb,var(--c) 45%,#e9edf0)}
+.load.in h2{animation:load .38s steps(14)}.load.in p{animation:load .5s steps(20) .06s backwards}@keyframes load{from{clip-path:inset(-9px 100% -9px 0)}to{clip-path:inset(-9px 0 -9px 0)}}
+.tab i{font:700 12px/1 "JetBrains Mono",monospace;color:var(--dim)}.tab span{line-height:1.35;overflow:hidden;text-overflow:ellipsis}.tab small{font:500 12px/1 "JetBrains Mono",monospace;color:var(--dim)}
+.tab.out{opacity:.32}
+:root:not([data-nav=browser]) :is(.banks,.browse .about,.tab small){display:none}
+
+/* 1 strip: one display and a row of names */
+[data-nav=strip] .browse{grid-template:"m s x r" 48px "t t t t" auto/auto minmax(0,1fr) auto auto;gap:4px 8px;width:min(1000px,100% - 32px)}
+[data-nav=strip] .moves{display:contents}[data-nav=strip] .prev{grid-area:m;margin-right:60px}[data-nav=strip] .next{grid-area:m;margin-left:60px}[data-nav=strip] .more{grid-area:x}[data-nav=strip] .screen{grid-area:s}[data-nav=strip] .reset{grid-area:r}
+[data-nav=strip] .load{grid-template-columns:auto auto minmax(0,1fr);gap:14px;padding:0 16px;align-items:center}[data-nav=strip] .hint{text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+[data-nav=strip] .tabs{grid-area:t;display:flex;justify-content:center}
+[data-nav=strip] .tab{border:0;background:none;box-shadow:none;padding:0 11px;font-weight:500;color:var(--dim)}[data-nav=strip] .tab i{display:none}[data-nav=strip] .tab::before{content:"";width:6px;height:6px;border-radius:50%;background:#2c2f33}
+[data-nav=strip] .tab[aria-current=true]{color:#fff}[data-nav] .tab[aria-current=true]::before{background:var(--c);box-shadow:0 0 9px 1px var(--c)}
+
+/* 2 keys: the front panel of a hardware synth */
+[data-nav=keys] .browse{grid-template:"s t" 1fr "m t" auto/360px minmax(0,1fr);gap:8px 16px;padding:14px 44px;border-radius:4px;background:var(--metal);background-blend-mode:overlay,normal;box-shadow:var(--edge),0 0 0 1px #000}
+[data-nav=keys] .browse::before,[data-nav=keys] .browse::after{content:"";position:absolute;top:50%;width:18px;height:18px;margin-top:-9px;background:url(screw.svg)}[data-nav=keys] .browse::before{left:13px}[data-nav=keys] .browse::after{right:13px;transform:rotate(50deg)}
+[data-nav=keys] .screen{grid-area:s}[data-nav=keys] .load{grid-template:"n h c" auto "n p p" auto/auto minmax(0,1fr) auto;gap:1px 14px;align-content:center;padding:6px 14px}
+[data-nav=keys] .num{grid-area:n;font-size:2rem;line-height:1}[data-nav=keys] .screen h2{grid-area:h}[data-nav=keys] .hint{grid-area:p;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+[data-nav=keys] .moves{grid-area:m}[data-nav=keys] .tabs{grid-area:t;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+[data-nav=keys] .tab{position:relative;min-height:52px;justify-content:start;padding:9px 9px 0;gap:6px;font-size:13.5px}[data-nav=keys] .tab::before{content:"";position:absolute;left:9px;right:9px;top:7px;height:3px;border-radius:2px;background:#050607;box-shadow:0 1px 0 rgba(255,255,255,.12)}
+[data-nav=keys] .reset{grid-area:t;justify-self:end;align-self:end;width:calc((100% - 40px)/6);min-height:0;height:calc((100% - 8px)/2);color:var(--dim)}
+
+/* 3 browser: the preset page of a software synth */
+[data-nav=browser] .browse{grid-template:"b t s" minmax(0,1fr) "b t m" auto/132px minmax(0,1fr) minmax(320px,372px);gap:8px 12px;padding:10px;border-radius:6px;background:#0d0e10;border:1px solid #303337;box-shadow:0 18px 40px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.08)}
+.banks{grid-area:b;display:grid;gap:2px}.banks button{display:flex;align-items:center;justify-content:space-between;min-height:32px;padding:0 10px;border:0;border-radius:4px;background:none;color:var(--dim);font:500 14px/1 Barlow,system-ui,sans-serif;cursor:pointer}.banks button:hover{background:#1a1c1f;color:#fff}.banks button[aria-pressed=true]{background:#26292d;color:#fff}.banks i{font:500 12px/1 "JetBrains Mono",monospace;opacity:.75}
+[data-nav=browser] .tabs{grid-area:t;display:grid;grid-template:repeat(4,1fr)/repeat(3,minmax(0,1fr));grid-auto-flow:column;gap:1px;padding:1px;border-radius:4px;background:#24272a;overflow:hidden}
+[data-nav=browser] .tab{justify-content:start;min-height:40px;border:0;border-radius:0;background:#101214;box-shadow:none;font-weight:500}[data-nav=browser] .tab span{flex:1;text-align:left}[data-nav=browser] .tab[aria-current=true]{background:var(--c);color:#050607}[data-nav=browser] .tab[aria-current=true] :is(i,small){color:#050607}[data-nav=browser] .tab.out{opacity:1;color:#5b6065}[data-nav=browser] .tab.out :is(i,small){color:#5b6065}
+[data-nav=browser] .tabs::after{content:"";background:#101214}
+[data-nav=browser] .screen{grid-area:s;height:126px}[data-nav=browser] .load{grid-template:"n h" auto "l l" auto "c c" auto/auto minmax(0,1fr);gap:4px 10px;align-content:center;padding:8px 14px}[data-nav=browser] .num{grid-area:n;font-size:1.25rem}[data-nav=browser] .screen h2{grid-area:h}[data-nav=browser] .about{grid-area:l}[data-nav=browser] .hint{grid-area:c;color:var(--lit)}[data-nav=browser] .hint::before{content:"> "}
+[data-nav=browser] .moves{grid-area:m;padding-right:66px}[data-nav=browser] .reset{grid-area:m;justify-self:end;width:60px}
+
+@media(max-width:1240px){[data-nav=keys] .browse{grid-template-columns:340px minmax(0,1fr);padding:12px;gap:8px 12px}[data-nav=keys] .browse::before,[data-nav=keys] .browse::after{display:none}[data-nav=keys] .tab{padding:9px 7px 0;font-size:13px;justify-content:center}[data-nav=keys] .tab::before{left:8px;right:8px}[data-nav=keys] .tab i{display:none}[data-nav=browser] .browse{grid-template-columns:104px minmax(0,1fr) 336px}[data-nav=browser] .screen{height:144px}[data-nav=browser] .tab small{display:none}[data-nav=browser] .moves .cap{padding:0 6px;font-size:13px}[data-nav=browser] .moves :is(.prev,.next){width:44px}}
+@media(max-width:1000px){
+  .browse[class]{grid-template:"s" auto "m" auto "b" auto "t" auto/minmax(0,1fr);gap:8px;margin-top:10px;padding:10px;width:calc(100% - 20px)}[data-nav=strip] .browse[class]{padding:0}
+  .browse .moves[class]{display:flex;grid-area:m;padding-right:72px}.browse .reset[class]{grid-area:m;justify-self:end;align-self:stretch;width:64px;height:auto;min-height:44px}.browse .moves .cap[class]{margin:0}
+  .screen{min-height:64px}[data-nav=browser] .screen{height:112px}[data-nav=strip] .load{grid-template:"n h" auto "p p" auto/auto minmax(0,1fr);gap:2px 10px;padding:8px 14px}[data-nav=strip] .hint{grid-column:1/-1;text-align:left}
+  .browse .tabs[class]{grid-area:t}[data-nav=strip] .tabs{justify-content:start;overflow-x:auto;scrollbar-width:none}[data-nav=strip] .tab{flex:none}
+  [data-nav=keys] .tabs{grid-template-columns:repeat(4,minmax(0,1fr))}[data-nav=keys] .tab{min-height:46px}
+  .banks{grid-area:b;display:flex;overflow-x:auto;scrollbar-width:none}.banks button{flex:1 0 auto;min-height:44px;gap:8px}
+  [data-nav=browser] .tabs{grid-template:none;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:row}[data-nav=browser] .tab{min-height:44px}
+}
+@media(max-width:480px){.moves .cap{padding:0 6px;font-size:13px}.moves .prev,.moves .next{width:46px}[data-nav=keys] .num{font-size:1.4rem}[data-nav=keys] .load{column-gap:9px;padding:6px 10px}[data-nav=keys] .hint{font-size:12px}[data-nav=keys] .screen h2{font-size:1.15rem}[data-nav=browser] .screen{height:134px}[data-nav=keys] .tabs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.load.in>*{animation:none!important}}

@@ -15,7 +15,7 @@ const media = (m, eager) => m.v
   : `<img src="media/${m.i}" width="${m.w}" height="${m.h}" alt="${esc(m.alt)}"${eager ? '' : ' loading="lazy"'}>`;
 
 // The player in the menu bar: src/player.js.
-const player = !site.demoSound ? '' : `<div class="deck"><button type="button" class="open" aria-expanded="false" aria-controls="tracks" aria-label="Music"><canvas width="180" height="102"></canvas><svg viewBox="0 0 12 8" width="12" height="8" aria-hidden="true"><path d="M1.5 1.5L6 6l4.5-4.5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+const player = !site.demoSound ? '' : `<div class="browse"><button type="button" class="open" aria-expanded="false" aria-controls="tracks" aria-label="Music"><canvas width="180" height="102"></canvas><svg viewBox="0 0 12 8" width="12" height="8" aria-hidden="true"><path d="M1.5 1.5L6 6l4.5-4.5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
 <div class="tracks" id="tracks" hidden><p class="status" role="status"></p><div class="songs"></div><button type="button" class="stop">Play</button></div></div>`;
 
 function page({ file, title, description, search, image, accent, body }) {
@@ -26,7 +26,7 @@ function page({ file, title, description, search, image, accent, body }) {
 <meta property="og:image" content="${site.url}/media/${image}">
 <meta name="twitter:card" content="summary_large_image">` : '';
   writeFileSync(`dist/${file}`, `<!DOCTYPE html>
-<html lang="en">
+<html lang="en"${body.includes('class="browse"') ? ` data-nav="${site.nav}"` : ''}>
 <head>
 <meta charset="utf-8">
 <title>${esc(full)}</title>
@@ -42,7 +42,7 @@ ${og}
 <link rel="preload" href="fonts/barlow-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="look.css">
-</head>
+${body.includes('class="browse"') ? '<link rel="stylesheet" href="browse.css">\n' : ''}</head>
 <body class="${live ? 'live' : ''}"${accent ? ` style="--accent:${accent}"` : ''}>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
@@ -78,17 +78,25 @@ const eq = plugins[0];
 
 // The stage with the playable windows: src/hero.js. All of them on the home page, one on a plugin's own page.
 const playable = plugins.filter((p) => p.window);
+// Under the carousel: browse the plugins like the presets of a synth. site.nav picks one of three looks: strip, keys or browser (src/browse.css).
+const arrow = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+const deck = (list) => `<div class="browse">
+<div class="banks" role="group" aria-label="Type of plugin">${['All', ...new Set(list.map((p) => p.bank))].map((b, i) => `<button type="button" aria-pressed="${!i}" data-bank="${i ? b : ''}">${b}<i>${i ? list.filter((p) => p.bank === b).length : list.length}</i></button>`).join('')}</div>
+<div class="screen"><div class="load"><span class="num" aria-hidden="true"></span><h2></h2><p class="about"></p><p class="hint"></p></div></div>
+<div class="moves"><button type="button" class="cap prev" aria-label="Previous plugin">${arrow('M16 5v14L6 12z')}</button><button type="button" class="cap next" aria-label="Next plugin">${arrow('M8 5v14l10-7z')}</button><a class="cap more" href="#plugins"></a></div>
+<div class="tabs"></div>
+<button type="button" class="cap reset" aria-label="Reset: put all controls back" title="Put all controls back">Init</button>
+</div>`;
 const hero = (list, title) => {
   const many = list.length > 1;
-  const info = Object.fromEntries(list.map((p) => [p.window, { name: p.name, hint: p.hint, page: `${p.id}.html` }]));
+  const info = Object.fromEntries(list.map((p) => [p.window, { name: p.name, hint: p.hint, page: `${p.id}.html`, ...(many ? { line: p.line, presets: p.presets, bank: p.bank } : {}) }]));
   return `<section class="hero${many ? '' : ' single'}" data-windows="${list.map((p) => p.window).join(' ')}">
 <script type="application/json">${JSON.stringify(info).replace(/</g, '\\u003c')}</script>
 <div class="bar">${title}</div>
 <div class="stage"></div>
-${many ? `<button type="button" class="turn prev" aria-label="Previous plugin"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button><button type="button" class="turn next" aria-label="Next plugin"><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8"/></svg></button>` : ''}
-<div class="now">${many ? '<h2></h2>' : ''}<p></p>${many ? '<a href="#plugins"></a>' : '<a href="#get">Get it</a><button type="button" class="small reset">Reset</button>'}</div>
+${many ? '' : '<div class="now"><p></p><a href="#get">Get it</a><button type="button" class="small reset">Reset</button></div>'}
 <div class="panel"></div>
-${many ? '<div class="pick"><div class="tabs"></div><button type="button" class="small reset">Reset</button></div>' : ''}
+${many ? deck(list) : ''}
 </section>`;
 };
 const demoNote = !site.demoSound ? 'The windows you can move on this site are the plugins\' real interfaces, with the main controls working. They are silent. The graphs and meters react to a made-up song in a simplified way, so they show how a plugin works, not measured results.' : 'The windows you can play with on this site are the plugins\' real interfaces, with the main controls working. The songs are made by code and the sound is a simplified version for the browser, not the plugins\' exact sound.';
@@ -228,8 +236,10 @@ if (process.env.PREVIEW) { // the private preview is on a host that does not ser
   for (const f of readdirSync('dist/media/ab').filter((name) => name.endsWith('.flac'))) { execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', `dist/media/ab/${f}`, `dist/media/ab/${f.replace('.flac', '.wav')}`]); rmSync(`dist/media/ab/${f}`); }
   writeFileSync('dist/ab.js', readFileSync('dist/ab.js', 'utf8').replace('.flac`', '.wav`'));
 }
+// Only in the preview: compare the looks of the browser under the carousel.
+const compare = process.env.PREVIEW ? `<div class="compare" role="group" aria-label="Compare"><style>.compare{position:absolute;right:16px;top:12px;z-index:300;display:flex;align-items:center;gap:4px;font-size:13px;color:#a9adb1}.compare button{min-height:34px;padding:0 12px;border:1px solid #46494d;border-radius:4px;background:#0c0d0e;color:#fff;font:500 13px Barlow,sans-serif;cursor:pointer}.compare button[aria-pressed=true]{background:#fff;color:#000}main{position:relative}@media(max-width:1000px){.compare{position:static;justify-content:center;padding:10px 0 0}}</style>${[['strip', '1 Strip'], ['keys', '2 Keys'], ['browser', '3 Browser']].map(([k, t]) => `<button type="button" data-n="${k}">${t}</button>`).join('')}<script>{const r=document.documentElement,b=[...document.querySelectorAll('.compare button')],go=(k)=>{r.dataset.nav=k;for(const x of b)x.setAttribute('aria-pressed',x.dataset.n===k)};for(const x of b)x.onclick=()=>go(x.dataset.n);go(r.dataset.nav)}</script></div>` : '';
 page({ file: 'index.html', title: site.name, image: 'eq-clashes.png',
-  description: 'Open source audio plugins for mixing, tuning and playing: EQ, dynamics, reverb, delay, saturation, a synth and a vocal pitch editor. GPL licensed.', body: home });
+  description: 'Open source audio plugins for mixing, tuning and playing: EQ, dynamics, reverb, delay, saturation, a synth and a vocal pitch editor. GPL licensed.', body: compare + home });
 for (const p of plugins) {
   page({ file: `${p.id}.html`, title: p.name, description: p.line, image: p.hero.i, accent: p.accent, body: pluginBody(p) });
 }
