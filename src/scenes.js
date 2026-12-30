@@ -83,6 +83,10 @@ if (feats) {
   const set = () => { q.on = roomy.matches && !still && n > 1; q.top = 0; feats.classList.toggle('swaps', q.on); feats.style.setProperty('--n', n); if (!q.on) for (const f of list) { f.lastElementChild.style = ''; f.lastElementChild.inert = false; } }; set(); roomy.addEventListener('change', set);
 }
 
+// A headline that wraps would leave its strip too long on the right: cut it to the longest line.
+const cut = () => { for (const h of all('.hd h2')) { h.style.width = ''; if (!h.offsetWidth) continue; const r = document.createRange(), c = getComputedStyle(h); r.selectNodeContents(h.firstElementChild); const w = Math.ceil(r.getBoundingClientRect().width + parseFloat(c.paddingLeft) + parseFloat(c.paddingRight)) + 1; if (w < h.offsetWidth) h.style.width = `${w}px`; } };
+cut(); addEventListener('resize', cut); document.fonts?.ready.then(cut);
+
 // ---- measured charts: the scroll draws the lines, and on a screen with room the cases follow each other ----
 const proof = document.querySelector('.proof');
 if (proof) {

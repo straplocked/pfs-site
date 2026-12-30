@@ -6,8 +6,8 @@ export default {
   demoSound: false,
   // How the home page shows the measurements: 'set', 'push' or 'wall'.
   proof: 'push',
-  // The headlines on the home page: 'over', 'under' or 'side'.
-  head: 'over',
+  // The headlines on the home page: 'corner', 'right' or 'center'.
+  head: 'corner',
   github: 'https://github.com/straplocked',
   // Set this once the address is known, e.g. 'https://example.com'. Used for link previews only.
   url: '',

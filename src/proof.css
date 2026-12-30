@@ -38,15 +38,16 @@
 .hd h2,.count .hd h2,.apart .hd h2{font-size:clamp(1.9rem,3.4vw,3.3rem);line-height:1.06;letter-spacing:-.015em;text-wrap:balance}.count .hd b{min-width:0;color:inherit}
 .snipe{display:inline-block;color:#050607;background:var(--hc);white-space:nowrap;transition:background .4s}
 /* two strips of printed label tape: a colored one with the tag and a satin one with the headline */
+.hd h2{--air:.74em} /* the space above and below the capitals; in Barlow they sit .25em under the top and .15em over the bottom of a 1.1 line */
 .hd{display:flex;flex-direction:column;align-items:flex-start}
-.hd h2 span{display:block}.snipe{position:relative;flex:none;font:700 13px/1 Barlow,sans-serif;letter-spacing:.12em;text-transform:uppercase;border-radius:2px;background:linear-gradient(100deg,rgba(255,255,255,.38),transparent 40% 70%,rgba(255,255,255,.22)),var(--hc);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(0,0,0,.25),0 3px 8px rgba(0,0,0,.5)}
-.pins .hd h2,.calm .hd h2,.hd h2{position:relative;padding:.44em 1em .5em .72em;border-radius:2px;color:#0d0e10;font-weight:600;font-size:clamp(1.45rem,2.5vw,2.4rem);line-height:1.1;letter-spacing:.035em;text-transform:uppercase;background:linear-gradient(100deg,rgba(255,255,255,.55),transparent 28% 62%,rgba(255,255,255,.4) 80%,transparent),linear-gradient(180deg,#f4f2ec,#e4e1d8 70%,#d3d0c6);box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 rgba(0,0,0,.25),0 1px 0 #000,0 10px 24px rgba(0,0,0,.65)}
-/* over: the color lies on top of the satin's corner */
-[data-head=over] .hd{padding-left:10px}[data-head=over] .snipe{z-index:1;margin:0 0 -11px -10px;padding:9px 18px 10px 14px}[data-head=over] .hd h2{padding-top:.72em}
-/* under: the satin lies on a longer colored strip */
-[data-head=under] .hd{flex-direction:column-reverse}[data-head=under] .snipe{align-self:stretch;margin:-14px -14px 0 14px;padding:24px 14px 10px;text-align:right}[data-head=under] .hd h2{z-index:1}[data-head=under] .hd{margin-right:14px}
-/* side: the color wraps the left end, taller than the satin */
-[data-head=side] .hd{flex-direction:row;align-items:stretch}[data-head=side] .snipe{z-index:1;display:grid;align-content:center;margin-right:-4px;padding:0 16px}[data-head=side] .hd h2{margin-block:7px}
+.hd h2 span{display:block}.snipe{padding:9px 12px 10px 14px;position:relative;flex:none;font:700 13px/1 Barlow,sans-serif;letter-spacing:.12em;text-transform:uppercase;border-radius:2px;background:linear-gradient(100deg,rgba(255,255,255,.38),transparent 40% 70%,rgba(255,255,255,.22)),var(--hc);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(0,0,0,.25),0 3px 8px rgba(0,0,0,.5)}
+.pins .hd h2,.calm .hd h2,.hd h2{position:relative;padding:calc(var(--air) - .25em) .8em calc(var(--air) - .15em);border-radius:2px;color:#0d0e10;font-weight:600;font-size:clamp(1.45rem,2.5vw,2.4rem);line-height:1.1;letter-spacing:.035em;text-transform:uppercase;background:linear-gradient(100deg,rgba(255,255,255,.55),transparent 28% 62%,rgba(255,255,255,.4) 80%,transparent),linear-gradient(180deg,#f4f2ec,#e4e1d8 70%,#d3d0c6);box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 rgba(0,0,0,.25),0 1px 0 #000,0 10px 24px rgba(0,0,0,.65)}
+/* corner: the color lies on the top left corner, high enough to leave the headline centered */
+[data-head=corner] .hd{padding-left:10px}[data-head=corner] .snipe{z-index:1;margin:0 0 -9px -10px}
+/* right: the color lies on the top right corner, clear of the headline */
+[data-head=right] .hd{padding-right:12px}[data-head=right] .snipe{z-index:1;align-self:flex-end;margin:0 -12px -9px 0}
+/* center: the color lies on the left end, on the same middle line as the headline */
+[data-head=center] .hd{flex-direction:row;align-items:center;padding-left:0}[data-head=center] .snipe{z-index:1;margin-right:-12px}[data-head=center] .hd h2{padding-left:calc(.62em + 12px)}
 @media(max-width:860px){
   .fly{-webkit-mask-image:linear-gradient(rgba(0,0,0,.15) 40%,#000 60%);mask-image:linear-gradient(rgba(0,0,0,.15) 40%,#000 60%)}.setgot .show{grid-template-columns:minmax(0,1fr);align-content:start;gap:16px}.setgot .duo{margin-top:14px}.duo>div{padding:10px 12px 12px}.duo span{font-size:.85rem}.duo b{font-size:1.25rem}
   .push .show{grid-template:"w" auto "g" auto "c" minmax(0,1fr)/minmax(0,1fr);gap:12px}.chart .close{display:none}.wide1{display:none}.slim1{display:block;grid-area:c}.push .chart svg{max-height:36svh}.lead2 p{font-size:.98rem}
@@ -57,4 +58,4 @@
 .setgot .got b{clip-path:none}.push .end{opacity:1;transform:none}}
 
 @media(max-width:860px) and (max-height:700px){.count .bigdial{display:none}.push .chart svg{max-height:16svh}html.pins .push .hd h2{font-size:1.15rem}html .push .snipe{display:none}}
-@media(max-width:480px){.pins .hd h2,.calm .hd h2,.hd h2{font-size:1.35rem}[data-head=side] .snipe{padding:0 10px;font-size:11px;letter-spacing:.06em}}
+@media(max-width:480px){.pins .hd h2,.calm .hd h2,.hd h2{font-size:1.35rem}[data-head=corner] .snipe,[data-head=right] .snipe{margin-bottom:-6px}[data-head=center] .snipe{padding-inline:9px 8px;font-size:11px;letter-spacing:.06em}}
