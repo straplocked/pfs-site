@@ -1,5 +1,6 @@
 // Builds the static site into dist/. No dependencies: node build.mjs
-import { cpSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { chart } from './chart.mjs';
 import site from './site.config.mjs';
 import plugins from './plugins.mjs';
 
@@ -57,7 +58,7 @@ ${body}
 <ul>${plugins.map((p) => `<li><a href="${p.id}.html"${here(`${p.id}.html`)}>${p.name}</a></li>`).join('')}</ul>
 <ul><li><a href="get.html">Get the plugins</a></li><li><a href="${site.github}">Source on GitHub</a></li><li><a href="${repo('pfs-site')}">Source of this site</a></li></ul>
 </footer>
-${[...(live || body.includes('class="pin') ? ['sound', 'engine'] : []), ...(site.demoSound ? ['player'] : []), ...(live ? ['windows', 'hero'] : []), ...(body.includes('class="pin') ? ['scenes'] : []), 'site'].map((f) => `<script src="${f}.js"></script>`).join('\n')}
+${[...(live || body.includes('class="pin') ? ['sound', 'engine'] : []), ...(site.demoSound ? ['player'] : []), ...(live ? ['windows', 'hero'] : []), ...(body.includes('class="pin') ? ['scenes'] : []), ...(body.includes('class="band ab"') ? ['ab'] : []), ...(body.includes('class="chart"') ? ['proof'] : []), 'site'].map((f) => `<script src="${f}.js"></script>`).join('\n')}
 </body>
 </html>
 `);
@@ -91,6 +92,27 @@ ${many ? '<div class="pick"><div class="tabs"></div><button type="button" class=
 };
 const demoNote = !site.demoSound ? 'The windows you can move on this site are the plugins\' real interfaces, with the main controls working. They are silent. The graphs and meters react to a made-up song in a simplified way, so they show how a plugin works, not measured results.' : 'The windows you can play with on this site are the plugins\' real interfaces, with the main controls working. The songs are made by code and the sound is a simplified version for the browser, not the plugins\' exact sound.';
 
+// Before/after clips from the real plugins: made by tools/clips, played by src/ab.js.
+const clips = existsSync('clips.json') ? JSON.parse(readFileSync('clips.json', 'utf8')) : {};
+const heard = (list, title, intro) => {
+  const some = list.filter((p) => clips[p.id]); if (!some.length) return '';
+  const data = Object.fromEntries(some.map((p) => [p.id, { ...clips[p.id], name: p.name, accent: some.length > 1 ? p.accent : undefined }]));
+  return `<section class="band ab" aria-label="${esc(title)}">${json(data)}
+<div class="abhead"><h2>${esc(title)}</h2><p>${esc(intro)}</p></div>
+${some.length > 1 ? `<div class="abtabs">${some.map((p) => `<button type="button" data-id="${p.id}">${p.name.replace('Advanced ', '')}</button>`).join('')}</div>` : ''}
+<div class="abbox"><div class="abtop"><button type="button" class="btn go"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path class="tri" d="M6 4l14 8-14 8z"/><path class="sq" d="M5 5h14v14H5z"/></svg><span>Play</span></button><div class="switch" role="group" aria-label="What you hear"></div>${some.length > 1 ? '<a class="more" href="#plugins"></a>' : ''}</div>
+<canvas aria-hidden="true"></canvas>
+<div class="abinfo"><div><p class="listen"></p><p class="dim">Source: <span class="from"></span>.</p></div><dl class="set"></dl></div></div>
+<p class="dim">Rendered with the plugin's own code, not a browser imitation. All takes are matched to the same loudness, so louder does not win. 48 kHz, 16-bit, lossless. <a href="${repo('pfs-site')}/tree/main/tools">Render it yourself</a>.</p>
+</section>`;
+};
+
+// Measurements of the real plugins: made by tools/measure, drawn by chart.mjs.
+const proof = existsSync('proof.json') ? JSON.parse(readFileSync('proof.json', 'utf8')) : {};
+const measured = (list) => { const some = list.filter((p) => proof[p.id]); return !some.length ? '' : `<section class="pin proof" style="--n:${some.length}" id="measured"><div class="held">
+${some.map((p) => { const m = proof[p.id]; return `<div class="case"><div class="words"><h2>${esc(m.h)}</h2><p>${esc(m.p)}</p><dl>${m.numbers.map(([v, t]) => `<div><dt>${esc(t)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>${some.length > 1 ? `<p>Measured on <a href="${p.id}.html#measured">${p.name}</a></p>` : `<p class="dim">Measured at 48 kHz on the plugin's own code. <a href="${repo('pfs-site')}/tree/main/tools/measure">See how, and repeat it</a>.</p>`}</div>${chart(m.chart, esc(`${p.name}: ${m.h}`))}</div>`; }).join('\n')}
+</div></section>`; };
+
 // Pinned scenes: src/scenes.js. In a ride the scroll turns the knobs of the real windows; in a tour it moves a camera over a picture.
 const json = (v) => `<script type="application/json">${JSON.stringify(v).replace(/</g, '\\u003c')}</script>`;
 const say = (s, i, more = '') => `<div class="say${i ? '' : ' on'}"><h2>${esc(s.h)}</h2><p>${esc(s.p)}</p>${more}</div>`;
@@ -117,6 +139,10 @@ ${ride([
 ${plugins.map(card).join('\n')}
 </div></div>
 </div></section>
+
+${heard(plugins, 'Hear what they really do', 'Pick a plugin and flip the switch while it plays.')}
+
+${measured(plugins.filter((p) => ['advanced-eq', 'advanced-compressor', 'advanced-limiter', 'advanced-saturator'].includes(p.id)))}
 
 <section class="pin count"><div class="held field"><div class="pair even">
 <div><div class="bigdial" aria-hidden="true"><i></i></div><h2><b>${total}</b> presets to start from</h2>
@@ -147,7 +173,9 @@ const pluginBody = (p) => `${p.window
 ${tour(p)}`}
 <section class="band"><div class="under"><p class="lead">${esc(p.intro)}</p><p><a class="btn" href="${repo(p.id)}">Source code</a></p></div></section>
 ${p.ride ? ride(p.ride.map((s) => ({ ...s, w: p.window }))) : ''}
+${heard([p], clips[p.id]?.settings.length ? 'Before and after' : 'Hear it', clips[p.id]?.settings.length ? 'Flip the switch while it plays.' : 'Three of its sounds, straight from the plugin.')}
 ${p.sections.length ? `<section class="pin feats"><div class="held">${p.sections.map((s) => `<div class="pair feature"><div><h2>${esc(s.h)}</h2><p>${esc(s.p)}</p></div>${media(s.m)}</div>`).join('\n')}</div></section>` : ''}
+${measured([p])}
 ${p.groups ? `<section class="band"><div class="quad">${p.groups.map((g) => `<div><h2>${esc(g.h)}</h2><p>${esc(g.p)}</p></div>`).join('')}</div></section>` : ''}
 <section class="band field"><div class="pair even">
 <div><h2>Also in there</h2><ul class="ticks">${p.list.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>${p.guide ? `<p><a href="${p.guide}">Read the user guide</a></p>` : ''}</div>

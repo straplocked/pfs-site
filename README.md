@@ -27,6 +27,8 @@ python3 -m http.server -d dist 8000     # look at it on http://localhost:8000
 | The pinned scenes that follow the scroll, on the home page and the plugin pages (the steps are in `plugins.mjs`: `ride`, `tour`) | `src/scenes.js` |
 | Layout and lettering | `src/style.css` |
 | The black rack look: colors, metal, screws | `src/look.css` |
+| Before/after player | `src/ab.js`; its data is `clips.json`, its sounds are in `src/media/ab` |
+| Measured charts | `chart.mjs` and `src/proof.js`; the data is `proof.json` |
 | Pictures and clips | `src/media`, taken from the `docs` folders of the plugin repos |
 
 The demo sound is switched off: there is no player, and the windows only move. With `demoSound: true` it comes back.
@@ -41,6 +43,23 @@ Clips are `.mp4` files with a `.jpg` of the same name as the still. To turn a GI
 ffmpeg -i in.gif -movflags +faststart -pix_fmt yuv420p -crf 23 src/media/name.mp4
 ffmpeg -ss 3 -i src/media/name.mp4 -frames:v 1 -q:v 3 src/media/name.jpg
 ```
+
+## Before/after clips and measurements
+
+Both come from the real plugins, not from the browser. Nothing in `clips.json`, `src/media/ab` or `proof.json` is written by hand.
+
+1. `tools/render/render.cpp` is a small program that runs a sound file through a plugin without a window. It needs the plugin's own code: put it in the place of `tests/DocShotHost.cpp` in a copy of the plugin's repo, configure with `-DADVANCED_..._BUILD_TESTS=ON`, and build the `...DocShotHost` target. For AnalogSynth and InKey, add an executable that links the plugin target.
+2. Put the programs in one folder, each named by its plugin id (`advanced-eq`, `analog-synth`, ...).
+3. Make the clips and the measurements. This needs Node.js, ffmpeg, FluidSynth and the FluidR3 GM soundfont (`apt install ffmpeg fluidsynth fluid-soundfont-gm`):
+
+```bash
+PLUGINS=/path/to/programs node tools/clips/make.mjs
+PLUGINS=/path/to/programs node tools/measure/measure.mjs
+```
+
+Add plugin ids to redo only those. Settings and texts of the clips are in `tools/clips/clips.mjs`, the notes in `tools/clips/parts.mjs`, the tests in `tools/measure/measure.mjs`. All takes of a clip get the same integrated loudness (ITU-R BS.1770) and stay under -1 dBTP.
+
+The instruments are from FluidR3 GM by Frank Wen, released under the MIT license; its text is in `src/media/ab/LICENSE-FluidR3.txt`.
 
 ## Publish
 

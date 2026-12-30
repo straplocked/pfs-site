@@ -285,7 +285,7 @@ export default [
       { at: [0.13, 0.79, 2.2], h: 'Tell it what is singing', p: 'Single Vocal for one voice, Allround for everything else.' },
     ],
     sections: [
-      { h: 'It listens for the S, not the volume', p: 'Single Vocal recognizes an S by its balance of highs and body, so quiet and loud ones are treated alike. Allround works on cymbals, guitars, synths and whole mixes.', m: { v: 'deesser-voice', w: 720, h: 464, alt: 'De-essing a voice' } },
+      { h: 'It listens for the S, not the volume', p: 'Single Vocal recognizes an S by its balance of highs and body, so quiet and loud ones can be treated alike: turn the threshold all the way down. Allround works on cymbals, guitars, synths and whole mixes.', m: { v: 'deesser-voice', w: 720, h: 464, alt: 'De-essing a voice' } },
     ],
     list: [
       'Wide Band turns everything down, Split Band only the highs',

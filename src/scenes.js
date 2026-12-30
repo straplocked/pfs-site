@@ -82,6 +82,17 @@ if (feats) {
   const set = () => { q.on = roomy.matches && !still && n > 1; q.top = 0; feats.classList.toggle('swaps', q.on); feats.style.setProperty('--n', n); if (!q.on) for (const f of list) { f.lastElementChild.style = ''; f.lastElementChild.inert = false; } }; set(); roomy.addEventListener('change', set);
 }
 
+// ---- measured charts: the scroll draws the lines, and on a screen with room the cases follow each other ----
+const proof = document.querySelector('.proof');
+if (proof) {
+  const list = all('.case', proof), n = list.length, q = pin(proof, (p) => {
+    if (!q.on) return; const x = p * (n - 0.15), lead = min(n - 1, Math.floor(x));
+    list.forEach((c, i) => { c.classList.toggle('on', i === lead); c.inert = i !== lead; c.style.setProperty('--u', (still ? 1 : ease(span(x - i, i ? 0.05 : -0.05, 0.62))).toFixed(4)); });
+  });
+  const set = () => { q.on = roomy.matches && !still; q.top = 0; proof.classList.toggle('runs', q.on); if (!q.on) for (const c of list) { c.inert = false; c.style.setProperty('--u', 1); } }; set(); roomy.addEventListener('change', set);
+  if (location.hash === '#measured' && q.on) requestAnimationFrame(() => scrollTo({ top: proof.getBoundingClientRect().top + scrollY + innerHeight * 0.5, behavior: 'instant' }));
+}
+
 // ---- 2. a window comes apart into its layers ----
 const open = document.querySelector('.apart'); let apart;
 if (open) {
