@@ -2,6 +2,8 @@
 export default {
   name: 'PLUGIN SYNTHESIS',
   shortName: 'PLUGIN SYNTHESIS', // wordmark in the header
+  // The music behind the windows and its player. Off, because it is a simplified stand-in and not the plugins' own sound.
+  demoSound: false,
   github: 'https://github.com/straplocked',
   // Set this once the address is known, e.g. 'https://example.com'. Used for link previews only.
   url: '',

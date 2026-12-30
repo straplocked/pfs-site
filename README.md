@@ -15,7 +15,7 @@ python3 -m http.server -d dist 8000     # look at it on http://localhost:8000
 
 | What | Where |
 |---|---|
-| The site's name, and its address once there is one | `site.config.mjs` |
+| The site's name, its address once there is one, and the switch for the demo sound (`demoSound`, off) | `site.config.mjs` |
 | Text, presets, formats and pictures for each plugin | `plugins.mjs` |
 | Home page, "Get the plugins" page, header and footer | `build.mjs` |
 | The stage at the top: the wraparound carousel, or one window on a plugin's page | `src/hero.js` |
@@ -29,7 +29,9 @@ python3 -m http.server -d dist 8000     # look at it on http://localhost:8000
 | The black rack look: colors, metal, screws | `src/look.css` |
 | Pictures and clips | `src/media`, taken from the `docs` folders of the plugin repos |
 
-`src/sound.js` runs in three places: in a worker to make the songs, in the page to draw, and in an AudioWorklet to play. So the picture always shows what the sound does. It is written for this site and is not the plugins' own code.
+The demo sound is switched off: there is no player, and the windows only move. With `demoSound: true` it comes back.
+
+`src/sound.js` runs in up to three places: in a worker to make the songs, in the page to draw, and in an AudioWorklet to play. So the picture always shows what the sound does. It is written for this site and is not the plugins' own code.
 
 The windows are pictures of the real plugin editors. `src/windows.js` redraws the graphs, knobs, values and meters on top, ported from the plugins' own drawing code. When a plugin's interface changes, take its picture again and check the positions there.
 

@@ -13,7 +13,7 @@ const media = (m, eager) => m.v
   : `<img src="media/${m.i}" width="${m.w}" height="${m.h}" alt="${esc(m.alt)}"${eager ? '' : ' loading="lazy"'}>`;
 
 // The player in the menu bar: src/player.js.
-const player = `<div class="deck"><button type="button" class="open" aria-expanded="false" aria-controls="tracks" aria-label="Music"><canvas width="180" height="102"></canvas><svg viewBox="0 0 12 8" width="12" height="8" aria-hidden="true"><path d="M1.5 1.5L6 6l4.5-4.5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+const player = !site.demoSound ? '' : `<div class="deck"><button type="button" class="open" aria-expanded="false" aria-controls="tracks" aria-label="Music"><canvas width="180" height="102"></canvas><svg viewBox="0 0 12 8" width="12" height="8" aria-hidden="true"><path d="M1.5 1.5L6 6l4.5-4.5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
 <div class="tracks" id="tracks" hidden><p class="status" role="status"></p><div class="songs"></div><button type="button" class="stop">Play</button></div></div>`;
 
 function page({ file, title, description, search, image, accent, body }) {
@@ -57,7 +57,7 @@ ${body}
 <ul>${plugins.map((p) => `<li><a href="${p.id}.html"${here(`${p.id}.html`)}>${p.name}</a></li>`).join('')}</ul>
 <ul><li><a href="get.html">Get the plugins</a></li><li><a href="${site.github}">Source on GitHub</a></li><li><a href="${repo('pfs-site')}">Source of this site</a></li></ul>
 </footer>
-${['sound', 'engine', 'player', ...(live ? ['windows', 'hero'] : []), ...(body.includes('class="pin') ? ['scenes'] : []), 'site'].map((f) => `<script src="${f}.js"></script>`).join('\n')}
+${[...(live || body.includes('class="pin') ? ['sound', 'engine'] : []), ...(site.demoSound ? ['player'] : []), ...(live ? ['windows', 'hero'] : []), ...(body.includes('class="pin') ? ['scenes'] : []), 'site'].map((f) => `<script src="${f}.js"></script>`).join('\n')}
 </body>
 </html>
 `);
@@ -89,14 +89,13 @@ ${many ? `<button type="button" class="turn prev" aria-label="Previous plugin"><
 ${many ? '<div class="pick"><div class="tabs"></div><button type="button" class="small reset">Reset</button></div>' : ''}
 </section>`;
 };
-const demoNote = 'The windows you can play with on this site are the plugins\' real interfaces, with the main controls working. The songs are made by code and the sound is a simplified version for the browser, not the plugins\' exact sound.';
+const demoNote = !site.demoSound ? 'The windows you can move on this site are the plugins\' real interfaces, with the main controls working. They are silent. The graphs and meters react to a made-up song in a simplified way, so they show how a plugin works, not measured results.' : 'The windows you can play with on this site are the plugins\' real interfaces, with the main controls working. The songs are made by code and the sound is a simplified version for the browser, not the plugins\' exact sound.';
 
 // Pinned scenes: src/scenes.js. In a ride the scroll turns the knobs of the real windows; in a tour it moves a camera over a picture.
 const json = (v) => `<script type="application/json">${JSON.stringify(v).replace(/</g, '\\u003c')}</script>`;
 const say = (s, i, more = '') => `<div class="say${i ? '' : ' on'}"><h2>${esc(s.h)}</h2><p>${esc(s.p)}</p>${more}</div>`;
 const ride = (steps) => `<section class="pin ride" style="--n:${steps.length}"><div class="held">
-<div class="says">${steps.map((s, i) => say(s, i, '<output></output>')).join('\n')}
-<button type="button" class="btn hear">Hear it</button></div>
+<div class="says">${steps.map((s, i) => say(s, i, '<output></output>')).join('\n')}${site.demoSound ? '\n<button type="button" class="btn hear">Hear it</button>' : ''}</div>
 <div class="deckwin" aria-hidden="true"></div>
 </div>${json(steps.map(({ w, turn }) => ({ w, turn })))}</section>`;
 const tour = (p) => `<section class="pin tour" style="--n:${p.tour.length}"><div class="held">
@@ -104,7 +103,7 @@ const tour = (p) => `<section class="pin tour" style="--n:${p.tour.length}"><div
 <div class="view"><div class="frame">${media(p.hero, true)}</div></div>
 </div>${json(p.tour.map((s) => s.at))}</section>`;
 
-const home = `${hero(playable, `<h1>Open source plugins you can play right here</h1>`)}
+const home = `${hero(playable, `<h1>${site.demoSound ? 'Open source plugins you can play right here' : 'Open source plugins. <span>Every knob, every line of code.</span>'}</h1>`)}
 
 ${ride([
   { w: 'eq', turn: 'eq', h: 'Your scroll is the automation', p: 'Keep going. You are opening up the EQ right now.' },
@@ -128,7 +127,7 @@ ${plugins.map(card).join('\n')}
 <section class="pin apart"><div class="held">
 <div class="says"><h2>Open source, so look inside</h2>
 <p>Every plugin is under the GPL, version 3. The code, the tests and the build scripts are all public. If you pass on a changed version, you share its source too.</p>
-<ol class="parts"><li>The panel</li><li>The grid</li><li>The sound, live</li><li>The bands you drag</li><li>The knobs and buttons</li></ol>
+<ol class="parts"><li>The panel</li><li>The grid</li><li>The spectrum</li><li>The bands you drag</li><li>The knobs and buttons</li></ol>
 <p><a class="btn" href="${site.github}">See the code</a></p></div>
 <div class="rig" aria-hidden="true"></div>
 </div></section>

@@ -117,7 +117,7 @@ export default [
     formats: { VST3: 1, AU: 1, CLAP: 1, Standalone: 1 }, build: cmake('advanced-mb'),
   },
   {
-    id: 'analog-synth', window: 'synth', hint: 'Play the keys, sweep the cutoff', name: 'AnalogSynth', kind: 'Synthesizer', accent: '#00ff88', presets: 62,
+    id: 'analog-synth', window: 'synth', hint: 'Sweep the cutoff, watch the scope', name: 'AnalogSynth', kind: 'Synthesizer', accent: '#00ff88', presets: 62,
     line: 'A six-voice analog-style synth with five filter models and a row of effects.',
     intro: 'Three oscillators, a sub and noise go into the filter of your choice. Each voice drifts a little, the way hardware does.',
     card: { i: 'synth.png', w: 1402, h: 799, alt: 'AnalogSynth with three oscillators, filter, mixer, scope, envelopes and keyboard' },

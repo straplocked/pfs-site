@@ -122,7 +122,7 @@ footer li a{text-decoration:none}footer li a:hover{text-decoration:underline}
 .hero h1,.hero h2,.plain h1{font-family:var(--lettering);font-weight:var(--weight,600);letter-spacing:-.01em;line-height:1.1}
 .bar{position:relative;z-index:200;display:flex;align-items:center;gap:16px;padding:0 max(5vw,16px,calc((100vw - 1240px)/2))}
 .bar h1{font-size:clamp(1.3rem,2vw,1.9rem);max-width:none}.bar>div:first-child{flex:1}.single .bar h1{font-size:clamp(1.5rem,2.6vw,2.3rem);max-width:none}.bar h1+p{margin-top:4px;color:var(--soft)}
-.hero:not(.single) .bar h1{flex:1;text-align:center}
+.hero:not(.single) .bar h1{flex:1;text-align:center}.bar h1 span{display:inline-block}
 .stage{position:relative;flex:1;min-height:0;margin:16px 0 18px;perspective:1700px;perspective-origin:50% 46%;touch-action:pan-y;cursor:grab}.stage:active{cursor:grabbing}.single .stage{cursor:default}
 .card{position:absolute;left:50%;top:50%;transform-style:preserve-3d;will-change:transform}.card .win{border-radius:9px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.24),0 26px 70px rgba(0,0,0,.68)}
 .card::after{content:"";position:absolute;inset:0;border-radius:9px;background:var(--stage);opacity:var(--shade,0);pointer-events:none}.card:not(.front) .hit{pointer-events:none}.card:not(.front){cursor:pointer}

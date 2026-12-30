@@ -16,13 +16,14 @@ const BIN = new Float32Array(FN / 2).fill(-120);
 const signed = (v, d = 1) => `${v > 0.04 ? '+' : v < -0.04 ? '−' : ''}${Math.abs(v).toFixed(d)}`;
 const FMT = { db: (v) => `${signed(v)} dB`, hz: (f) => (f < 1000 ? `${Math.round(f)} Hz` : `${(f / 1000).toFixed(1)} kHz`), ms: (v) => `${v < 10 ? v.toFixed(1) : Math.round(v)} ms`, ratio: (v) => `${v.toFixed(1)}:1`, pct: (v) => `${Math.round(v * 100)}%`, q: (v) => v.toFixed(2) };
 
-const saved = () => { try { return clamp(Math.round(+sessionStorage.getItem('song')) || 0, 0, SONGS.length - 1); } catch { return 0; } };
+const saved = () => { if (!document.querySelector('.deck')) return 0; try { return clamp(Math.round(+sessionStorage.getItem('song')) || 0, 0, SONGS.length - 1); } catch { return 0; } };
 const st = D.defaults(); // everything the visitor can change
 const E = globalThis.CORE = { D, N, xf, fx, still, FMT, signed, st, clamp, db, T: 0, playing: false, state: 'stopped', song: SONGS[saved()], songI: saved(), chain: null, stems: null, spec: new Float32Array(N), bin: BIN, ring: new Float32Array(FN), rp: 0, beat: 0, dirty: true, touched: false, before: [], draws: [], onsong: [], states: [], scene: null, subs: [], held: new Map(), bypass: false };
 E.touch = () => { E.dirty = true; if (!E.touched) { E.touched = true; document.documentElement.classList.add('touched'); } };
 // What is on the screen. The clock only runs while something that moves with it is.
 const seen = new Set(), eye = new IntersectionObserver((list) => { for (const e of list) seen[e.isIntersecting ? 'add' : 'delete'](e.target); E.away = !seen.size; });
 E.watch = (el) => eye.observe(el); E.sees = (el) => seen.has(el);
+E.quiet = !document.querySelector('.deck'); // no player on the page: the windows move, but nothing is heard
 E.changed = () => { E.dirty = true; };
 
 // ---- songs ----
@@ -50,7 +51,7 @@ E.stop = (at = FADE) => {
   ending = setTimeout(() => { ending = 0; node.port.postMessage({ play: false }); if (sync && E.chain && E.away) E.chain.pos = sync.pos; E.playing = false; sync = null; E.dirty = true; tell(); }, at * 1000); tell();
 };
 E.sound = async (on) => {
-  if (!on) return E.stop(); want = true; if (ending) { clearTimeout(ending); ending = 0; } if (gain) { gain.gain.cancelScheduledValues(ctx.currentTime); gain.gain.setTargetAtTime(LEVEL, ctx.currentTime, 0.04); } if (E.playing) return tell(); tell();
+  if (E.quiet) return; if (!on) return E.stop(); want = true; if (ending) { clearTimeout(ending); ending = 0; } if (gain) { gain.gain.cancelScheduledValues(ctx.currentTime); gain.gain.setTargetAtTime(LEVEL, ctx.currentTime, 0.04); } if (E.playing) return tell(); tell();
   if (on && !ctx) {
     ctx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: SR, latencyHint: 'interactive' }); gain = ctx.createGain(); gain.gain.value = LEVEL; E.meter = ctx.createAnalyser(); E.meter.fftSize = 2048; E.meter.smoothingTimeConstant = 0.6; E.meter.minDecibels = -72; E.meter.maxDecibels = -18; gain.connect(E.meter); E.meter.connect(ctx.destination); ctx.resume();
     try {
